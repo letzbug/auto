@@ -23,7 +23,7 @@ Wenn Luca die echten Kontaktdaten oder Fotos im Test nicht sehen möchte: in `in
 
 ## Geprüft (automatischer Scan vor der Auslieferung)
 - Kein Treffer für Schlüssel-Muster (`api_key`, `secret`, `password`, `sk_live`, JWT `eyJ…`, `supabase.co`).
-- **Kein Netzwerkaufruf im Code** (`fetch`, `XMLHttpRequest`, `sendBeacon`): Formulare senden nichts. Externe Abrufe nur: Google Fonts und die drei Wix-Bilder.
+- **Kein Netzwerkaufruf im Code** (`fetch`, `XMLHttpRequest`, `sendBeacon`): Formulare senden nichts. Externe Abrufe nur: Google Fonts, die drei Wix-Bilder und (seit v3) drei Unsplash-Platzhalterfotos (Unsplash-Lizenz, frei nutzbar, auf der Seite als „Photo provisoire“ gekennzeichnet).
 - Alles Eingegebene bleibt im **eigenen Browser** des Testers (localStorage, IndexedDB). Andere Tester sehen es nicht. „Réinitialiser la démo“ löscht es.
 
 ## Für den Test mit Cameron und Luca

@@ -96,4 +96,12 @@ EDP.i18nDicts.en = {
   'rd.focusRead': 'Reading: {s} searches from {u} distinct visits. {p} reachable person(s).',
   'rd.legend': 'Searches: every search run. Unique searchers: distinct anonymous visits. Distinct people: emails left (mandate, alert, viewing), each counted once. These columns do not add up.',
   'r.notifyNext': 'Notified at next publication', 'r.persons': 'Distinct people', 'r.mandates': 'Open mandates', 'r.alerts': 'Active alerts', 'r.stock': 'Stock', 'r.trend': 'Trend',
+
+  'tt.onStage': 'on the turntable',
+  'tt.noPhotos': 'These {n} cars have no photograph yet: the turntable only shows photographed cars.',
+  'tt.openCatalog': 'See the catalogue',
+  'tt.inCollection': '{n} cars in the collection',
+  'tt.stageRule': '{n} photographed on the turntable, all in the catalogue',
+  'tt.arrivedCatalog': 'New car in the catalogue: {car}. It joins the turntable with its first photo.',
+  'car.specs': 'Specifications',
 };

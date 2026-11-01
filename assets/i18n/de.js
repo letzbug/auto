@@ -97,4 +97,12 @@ EDP.i18nDicts.de = {
   'rd.focusRead': 'Gelesen: {s} Suchvorgänge aus {u} verschiedenen Besuchen. {p} Person(en) erreichbar.',
   'rd.legend': 'Suchvorgänge: jede gestartete Suche. Eindeutige Suchende: verschiedene anonyme Besuche. Verschiedene Personen: hinterlassene E-Mails (Auftrag, Alarm, Besichtigung), je einmal gezählt. Diese Spalten lassen sich nicht addieren.',
   'r.notifyNext': 'Bei nächster Veröffentlichung benachrichtigt', 'r.persons': 'Verschiedene Personen', 'r.mandates': 'Offene Suchaufträge', 'r.alerts': 'Aktive Alarme', 'r.stock': 'Bestand', 'r.trend': 'Trend',
+
+  'tt.onStage': 'auf der Drehscheibe',
+  'tt.noPhotos': 'Diese {n} Fahrzeuge haben noch kein Foto: die Drehscheibe zeigt nur fotografierte Fahrzeuge.',
+  'tt.openCatalog': 'Zum Katalog',
+  'tt.inCollection': '{n} Fahrzeuge in der Sammlung',
+  'tt.stageRule': '{n} fotografiert auf der Drehscheibe, alle im Katalog',
+  'tt.arrivedCatalog': 'Neues Fahrzeug im Katalog: {car}. Es kommt mit dem ersten Foto auf die Drehscheibe.',
+  'car.specs': 'Technische Daten',
 };

@@ -21,3 +21,10 @@ Le détourage automatique (fond retiré) nécessite un service externe : à déc
 
 ## C. Le son (facultatif)
 Une à trois minutes : Luca raconte la voiture, au calme. Un court enregistrement du moteur au ralenti peut compléter.
+
+## D. Pour le nouveau plateau (version v3 du prototype)
+Le site place maintenant chaque voiture **détourée** dans la photo de la halle, avec une ombre et un reflet générés.
+- **Photo de la halle :** format paysage, 4000 px minimum, appareil à environ 1,20 m, regard vers le fond de la halle, deux à quatre voitures sur les côtés et au fond, **le centre libre** (la voiture présentée s’y place). Le soir, avec les lampes de la halle, sans flash, sur trépied.
+- **Chaque voiture :** même endroit, même hauteur d’appareil (environ 1 m), même focale (50 à 85 mm), la voiture occupe environ 80 % de la largeur. Vue principale ¾ avant, puis profil et ¾ arrière.
+- **Détourage :** fichier PNG à fond transparent, 3000 px de large, pneus entiers, **sans l’ombre au sol** (le site la crée). Le Garage reconnaît automatiquement un PNG détouré.
+- Un retoucheur ou un service de détourage peut traiter une série de photos ; c’est le meilleur investissement visuel du projet.

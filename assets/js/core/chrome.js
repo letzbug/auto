@@ -60,42 +60,20 @@ window.EDP = window.EDP || {};
     }
   };
 
-  /* Mur de brique, poutre, lampe émaillée, cône de lumière, sol.
-     Décor généré : à remplacer par une photo de la halle de Luca (docs/06-PHOTO-BRIEF.md). */
-  CH.scene = (host) => {
-    if (!host) return;
-    const r = U.rng(8440);
-    let bricks = '';
-    const rowH = 26; const bw = 58;
-    for (let row = 0; row < 8; row += 1) {
-      const off = row % 2 ? -30 : 0;
-      const xs = []; for (let x = off; x < 480; x += bw + 2) xs.push(x);
-      const cls = xs.map(() => `b${1 + Math.floor(r() * 4)}`);
-      if (off) cls[0] = cls[cls.length - 1]; // la brique coupée par le raccord garde la même teinte
-      xs.forEach((x, i) => { bricks += `<rect class="${cls[i]}" x="${x + 1}" y="${row * rowH + 1}" width="${bw}" height="${rowH - 3}" rx="1.5"/>`; });
-    }
-    host.innerHTML = `
-      <div class="hall__wall"><svg preserveAspectRatio="xMidYMid slice" viewBox="0 0 1440 620" aria-hidden="true">
-        <defs>
-          <pattern id="bricks" width="480" height="208" patternUnits="userSpaceOnUse"><rect class="mortar" width="480" height="208"/>${bricks}</pattern>
-          <filter id="grime"><feTurbulence type="fractalNoise" baseFrequency=".012 .03" numOctaves="3" seed="7"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .9 -.2"/></filter>
-          <linearGradient id="wallShade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset=".55" stop-color="#000" stop-opacity=".05"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></linearGradient>
-        </defs>
-        <rect width="1440" height="620" fill="url(#bricks)"/>
-        <rect class="grime" width="1440" height="620" filter="url(#grime)"/>
-        <rect width="1440" height="620" fill="url(#wallShade)"/>
-      </svg></div>
-      <div class="hall__beam"></div>
-      <div class="hall__cone"></div>
-      <div class="hall__shade"><svg viewBox="0 0 150 70" aria-hidden="true">
-        <defs><linearGradient id="shadeGrad" x1="0" y1="0" x2="1" y2="0"><stop class="sh1" offset="0"/><stop class="sh2" offset=".45"/><stop class="sh3" offset="1"/></linearGradient></defs>
-        <line class="cord" x1="75" y1="-40" x2="75" y2="8"/>
-        <path class="enamel" d="M62 8h26l6 14c26 6 44 20 50 38H6C12 42 30 28 56 22z"/>
-        <path d="M6 60h138" stroke="#e8e2d2" stroke-width="2" opacity=".55"/>
-        <ellipse class="bulb" cx="75" cy="62" rx="16" ry="7"/>
-      </svg></div>
-      <div class="hall__floor"></div>
-      <div class="hall__vignette"></div>`;
+  /* Scène photographique : photo de la halle (locale ou provisoire), étalonnage,
+     lumière, sol réfléchissant, grain argentique et vignettage.
+     Aucun élément dessiné : la photo porte l'atmosphère. */
+  CH.scene = (host, { slot = 'hall', root = '', creditEl = null } = {}) => {
+    if (!host) return Promise.resolve(null);
+    host.innerHTML = `<div class="scene__photo" data-scene-photo></div><div class="scene__grade"></div>
+      <div class="scene__light"></div><div class="scene__floor"></div><div class="scene__grain"></div><div class="scene__vignette"></div>`;
+    return EDP.photo(slot, root).then((r) => {
+      if (!r) { host.classList.add('is-nophoto'); return null; }
+      host.querySelector('[data-scene-photo]').style.backgroundImage = `url("${r.src}")`;
+      requestAnimationFrame(() => host.classList.add('is-loaded'));
+      if (creditEl && r.placeholder) { creditEl.textContent = r.credit; creditEl.hidden = false; }
+      return r;
+    });
   };
 
   /* Menu mobile */

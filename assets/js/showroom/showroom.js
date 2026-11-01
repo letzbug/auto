@@ -8,7 +8,7 @@
   EDP.i18n.init();
   S.init();
   EDP.chrome.demoBar('showroom');
-  EDP.chrome.scene(U.$('[data-scene]'));
+  EDP.chrome.scene(U.$('[data-scene]'), { creditEl: U.$('[data-hall-credit]') });
   EDP.chrome.nav();
 
   const filters = { q: '', make: '', era: '', price: '', status: 'available' };
@@ -35,22 +35,45 @@
     const box = U.$('[data-filters]'); const open = box.classList.toggle('is-open'); e.currentTarget.setAttribute('aria-expanded', String(open));
   });
 
-  /* ---------- Plateau tournant ---------- */
+  /* ---------- Plateau : voitures photographiées dans la lumière ---------- */
   const plate = U.$('[data-plate]');
+  const dial = U.$('[data-dial]');
+  const hasPhoto = (v) => EDP.media.isPhoto(v.photos && v.photos[0]);
+  let stage = [];
+  /* Cadran : un repère par voiture sur un arc ; l'arc tourne, le repère actif reste au sommet */
+  function drawDial(i, n) {
+    if (!dial) return;
+    if (!n) { dial.innerHTML = ''; return; }
+    const step = Math.min(14, 300 / Math.max(n, 1));
+    const ticks = Array.from({ length: n }, (_, k) => {
+      const a = (k * step * Math.PI) / 180; const r1 = 120; const r2 = k === i ? 108 : 113;
+      const x1 = 120 + r1 * Math.sin(a); const y1 = 132 - r1 * Math.cos(a); const x2 = 120 + r2 * Math.sin(a); const y2 = 132 - r2 * Math.cos(a);
+      return `<line class="arc-tick${k === i ? ' is-active' : ''}" x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"/>`;
+    }).join('');
+    if (!dial.querySelector('.arc-ticks') || +dial.dataset.n !== n) {
+      dial.dataset.n = n;
+      dial.innerHTML = `<path class="arc-track" d="M${(120 - 120 * Math.sin(0.72)).toFixed(1)} ${(132 - 120 * Math.cos(0.72)).toFixed(1)} A120 120 0 0 1 ${(120 + 120 * Math.sin(0.72)).toFixed(1)} ${(132 - 120 * Math.cos(0.72)).toFixed(1)}"/>
+        <g class="arc-ticks"></g><path class="arc-index" d="M116 4 L124 4 L120 10 Z"/>`;
+    }
+    const g = dial.querySelector('.arc-ticks'); g.innerHTML = ticks;
+    g.style.transform = `rotate(${-i * step}deg)`;
+  }
   const tt = new EDP.Turntable(U.$('[data-turntable]'), {
     labelFor: (v, active) => `${v.make} ${v.model}, ${yearLabel(v)}${active ? ` — ${t('tt.openHint')}` : ''}`,
     onOpen: (v) => { location.href = href(v); },
+    onTurn: (on) => { hall.classList.toggle('is-turning', on); plate.classList.toggle('is-changing', on); },
     onChange: (v, i, n) => {
-      U.$('[data-counter]').innerHTML = n ? `${String(i + 1).padStart(2, '0')} / ${String(n).padStart(2, '0')}<small>${U.esc(t('tt.cars'))}</small>` : '';
-      if (!v) { plate.hidden = true; return; }
-      plate.hidden = false;
+      U.$('[data-counter]').innerHTML = n ? `${String(i + 1).padStart(2, '0')} / ${String(n).padStart(2, '0')}<small>${U.esc(t('tt.onStage'))}</small>` : '';
+      drawDial(i, n);
+      if (!v) { plate.innerHTML = ''; return; }
       const note = sourceNote(v);
       plate.innerHTML = `
-        <h2 class="tt__plate-name"><span class="tt__plate-make">${U.esc(v.make)}</span>${U.esc(v.model)}</h2>
-        <div class="tt__plate-meta"><span>${U.esc(yearLabel(v))}</span><span>${U.esc(priceLabel(v))}</span><span class="status status--${v.status}">${U.esc(t(`status.${v.status}`))}</span></div>
-        <a class="btn" href="${href(v)}">${U.esc(t('tt.discover'))}</a>
-        ${note ? `<p class="tt__plate-note">${U.esc(note)}</p>` : ''}
-        ${v.isNew ? `<span class="tt__stamp">${U.esc(t('car.new'))}</span>` : ''}`;
+        <p class="cap__make">${U.esc(v.make)}</p>
+        <h2 class="cap__model">${U.esc(v.model)}</h2>
+        <p class="cap__meta"><span>${U.esc(yearLabel(v))}</span><span>${U.esc(priceLabel(v))}</span><span class="status status--${v.status}">${U.esc(t(`status.${v.status}`))}</span></p>
+        <div class="cap__actions"><a class="cap__cta" href="${href(v)}">${U.esc(t('tt.discover'))}</a>${v.isNew ? `<span class="cap__new">${U.esc(t('car.new'))}</span>` : ''}</div>
+        ${note ? `<p class="cap__note">${U.esc(note)}</p>` : ''}`;
+      plate.classList.remove('is-changing');
     },
   });
   U.$('[data-tt-prev]').addEventListener('click', () => tt.prev());
@@ -83,9 +106,14 @@
 
   function refresh(opts = {}) {
     list = S.publicVehicles(filters);
-    tt.setItems(list, opts);
+    stage = list.filter(hasPhoto);
+    tt.setItems(stage, opts);
+    const empty = U.$('.tt__empty');
+    if (empty) empty.innerHTML = list.length ? `${U.esc(t('tt.noPhotos', { n: list.length }))} <a href="#catalogue" data-show-catalog>${U.esc(t('tt.openCatalog'))}</a>` : U.esc(t('tt.empty'));
+    U.$('[data-collection-count]').innerHTML = `${U.esc(t('tt.inCollection', { n: list.length }))}<small>${U.esc(t('tt.stageRule', { n: stage.length }))}</small>`;
     if (!U.$('#catalogue').hidden) renderCatalog();
   }
+  document.addEventListener('click', (e) => { if (e.target.closest('[data-show-catalog]')) { e.preventDefault(); U.$('[data-view="catalog"]').click(); } });
 
   /* ---------- Recherche ---------- */
   const sForm = U.$('[data-search-form]');
@@ -184,18 +212,22 @@
     const before = tt.active && tt.active.id;
     fillFilters(); renderEvents(); renderPartners();
     if (reason === 'published' && detail.first) {
-      list = S.publicVehicles(filters); tt.setItems(list, { focusId: before });
+      refresh({ focusId: before });
       const v = list.find((x) => x.id === detail.id);
-      if (v) { setTimeout(() => tt.focusId(v.id), 300); U.toast(t('tt.arrived', { car: `${v.make} ${v.model}` }), 'success'); }
+      if (v && hasPhoto(v)) { setTimeout(() => tt.focusId(v.id), 300); U.toast(t('tt.arrived', { car: `${v.make} ${v.model}` }), 'success'); }
+      else if (v) U.toast(t('tt.arrivedCatalog', { car: `${v.make} ${v.model}` }), 'success');
     } else refresh({ focusId: before });
   });
 
   /* ---------- L'allumage : un seul moment orchestré ---------- */
   renderAll();
   idle();
-  const first = list.length ? 0 : null;
-  if (first != null && !U.reducedMotion()) {
-    tt.setItems(list, { spinFrom: -2.6 });
-    setTimeout(() => hall.classList.add('is-lit'), 180);
-  } else hall.classList.add('is-lit');
+  EDP.photo('house').then((r) => {
+    const f = U.$('[data-house-photo]'); if (!f || !r) return;
+    f.style.backgroundImage = `url("${r.src}")`;
+    if (r.placeholder) U.$('[data-house-credit]').textContent = r.credit;
+  });
+  if (stage.length > 1 && !U.reducedMotion()) {
+    setTimeout(() => { hall.classList.add('is-open'); tt.setItems(stage, { spinFrom: -1.4 }); }, 1700);
+  } else hall.classList.add('is-open');
 })(window.EDP);

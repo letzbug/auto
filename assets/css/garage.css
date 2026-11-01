@@ -280,3 +280,69 @@ html[data-variant="stage"] .sw1 { stop-color: rgba(220, 184, 116, .3); }
 .kv dt { padding-bottom: 4px; }
 .kv__read { font-size: var(--fs-sm); color: var(--text); padding: var(--s-3); border-radius: var(--r-s); background: color-mix(in srgb, var(--accent) 8%, transparent); margin: var(--s-2) 0; }
 .table-legend { font-size: var(--fs-xs); color: var(--text-faint); margin: var(--s-3) 0 0; }
+
+/* =========================================================================
+   v3 — Le Garage comme instrument de collection (surcouche visuelle)
+   Fonds profonds, filets laiton, titres en Bodoni, plus d'air, moins de boîtes.
+   ========================================================================= */
+.page-garage { background: #0c0a08; }
+.page-garage .scene__photo { filter: brightness(.42) contrast(1.1) saturate(.6); }
+.gate { position: relative; isolation: isolate; overflow: hidden; background: #0b0907; }
+.gate .scene { position: absolute; inset: 0; z-index: -1; }
+.gate__credit { top: auto; bottom: 14px; }
+.gate__card { width: min(560px, 100%); padding: clamp(32px, 5vw, 56px); text-align: left; background: rgba(12, 10, 8, .72); backdrop-filter: blur(14px); border: 1px solid rgba(236, 228, 210, .14); border-top: 1px solid var(--accent); }
+.gate__title { color: var(--text); font-weight: 400; font-size: clamp(40px, 5vw, 64px); }
+.gate__text { color: var(--text-dim); opacity: 1; margin: 0 0 var(--s-6); }
+.gate .btn--primary { --b-bg: var(--accent); --b-fg: #0b0907; --b-bd: var(--accent); }
+.gate__fine { color: var(--text-faint); opacity: 1; }
+
+.side { background: #090807; border-right: 1px solid rgba(236, 228, 210, .08); }
+html[data-variant="heritage"] .side { background: #10201a; }
+.side__brand strong { font-size: 28px; font-weight: 400; }
+.side__brand span { color: var(--accent-hi); letter-spacing: .04em; }
+.side__nav a { border-radius: 0; padding: 12px 14px; color: #bdb5a6; }
+.side__nav a[aria-current="page"] { background: transparent; color: #fff; box-shadow: inset 2px 0 0 var(--accent); }
+.side__nav a:hover { background: rgba(255, 255, 255, .03); }
+
+.desk { padding: clamp(28px, 4vw, 64px) clamp(20px, 4vw, 72px) var(--s-9); }
+.desk__head { margin-bottom: var(--s-7); padding-bottom: var(--s-5); border-bottom: 1px solid var(--line); }
+.desk__title { font-weight: 400; font-size: clamp(40px, 4.4vw, 68px); line-height: 1; color: var(--text); }
+.panel { background: rgba(236, 228, 210, .025); border: 0; border-top: 1px solid var(--line-strong); border-radius: 0; padding: var(--s-5) var(--s-5) var(--s-6); }
+.panel__title { font-family: var(--font-display); font-weight: 400; font-size: var(--fs-2xl); margin-bottom: 6px; }
+.panel__hint { font-size: 12px; }
+.row { gap: var(--s-5); margin-bottom: var(--s-5); }
+.cluster { border-radius: 0; background: radial-gradient(ellipse 70% 120% at 50% -30%, rgba(var(--light-rgb), .1), transparent 60%), #0e0c0a; border: 0; border-top: 1px solid var(--accent); box-shadow: none; padding: var(--s-6) var(--s-5); }
+html[data-variant="heritage"] .cluster { background: radial-gradient(ellipse 70% 120% at 50% -30%, rgba(255, 200, 130, .14), transparent 60%), #1a120c; }
+.odo { background: transparent; border: 0; border-left: 1px solid var(--line); border-radius: 0; padding: 4px 0 4px var(--s-4); }
+.reading { border-radius: 0; border: 0; border-top: 1px solid var(--line-strong); background: rgba(236, 228, 210, .025); }
+.reading__title { font-weight: 400; font-size: var(--fs-3xl); }
+.periods { border-radius: var(--r-pill); background: transparent; border-color: var(--line-strong); }
+.periods button { border-radius: var(--r-pill); }
+.table-wrap { border: 0; border-top: 1px solid var(--line-strong); border-radius: 0; }
+.table th { background: transparent; font-weight: 500; color: var(--text-faint); letter-spacing: .03em; padding-top: 14px; }
+.table td { padding: 14px 12px; }
+.table tbody tr:hover { background: rgba(236, 228, 210, .035); }
+.vrow-thumb { width: 132px; border-radius: 0; object-fit: cover; }
+.vrow-name { font-size: var(--fs-xl); text-decoration: none; color: var(--text); }
+a.vrow-name:hover { color: var(--accent-hi); }
+.radar-panel { border-top: 1px solid var(--accent); }
+.focus-card h3 { font-size: var(--fs-3xl); font-weight: 400; }
+.high-demand { border-radius: 0; border-left: 2px solid var(--sold); background: rgba(200, 101, 79, .12); }
+.signal { border-radius: 0; }
+.step { border-top-color: var(--line-strong); }
+.step__head h2 { font-size: var(--fs-3xl); font-weight: 400; }
+.editor__steps a { border-radius: 0; }
+.dropzone { border-radius: 0; border: 1px dashed var(--line-strong); padding: var(--s-6); background: rgba(236, 228, 210, .02); }
+.photo { border-radius: 0; }
+.recorder { border-radius: 0; background: transparent; border: 0; border-top: 1px solid var(--line); padding: var(--s-4) 0; }
+.note-edit { border-radius: 0; border: 0; border-left: 1px solid var(--accent); padding: 0 0 0 var(--s-4); margin-bottom: var(--s-5); }
+.internal { border-radius: 0; }
+.tabs button[aria-selected="true"] { border-bottom-color: var(--accent); }
+.empty { border-radius: 0; }
+
+/* Moment de publication : la photo entre dans la lumière */
+.publish-moment__frame { position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; margin-bottom: var(--s-5); background: radial-gradient(ellipse 60% 70% at 50% 45%, rgba(var(--light-rgb), .25), transparent 70%), #0b0907; }
+.publish-moment__frame img { width: 100%; height: 100%; object-fit: cover; animation: light-in 1.6s var(--ease) both; }
+.publish-moment__frame.is-cutout img { object-fit: contain; padding: 6% 8% 10%; }
+@keyframes light-in { from { opacity: 0; transform: scale(1.06); filter: brightness(.2); } to { opacity: 1; transform: none; filter: brightness(1); } }
+.publish-moment h3 { font-weight: 400; }

@@ -27,7 +27,7 @@
   --ease: cubic-bezier(.2, .7, .2, 1);
   --ease-turn: cubic-bezier(.33, .0, .15, 1);
   --measure: 66ch;
-  --wrap: 1240px;
+  --wrap: 1320px;
 }
 
 /* ---------------- THE STAGE ---------------- */

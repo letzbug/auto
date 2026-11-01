@@ -22,7 +22,9 @@
 
   <!-- Entrée de la démo : AUCUNE authentification, et c'est écrit. -->
   <section class="gate" data-gate>
-    <div class="gate__card plate">
+    <div class="scene" data-gate-scene aria-hidden="true"></div>
+    <p class="hall__credit gate__credit" data-gate-credit hidden></p>
+    <div class="gate__card">
       <h1 class="gate__title">Central Garage</h1>
       <p class="gate__text" data-i18n="gate.text"></p>
       <button type="button" class="btn btn--primary" data-gate-enter data-i18n="gate.enter"></button>
@@ -61,6 +63,7 @@
   <script src="../assets/js/core/match.js"></script>
   <script src="../assets/js/core/media.js"></script>
   <script src="../data/demo-seed.js"></script>
+  <script src="../data/media-manifest.js"></script>
   <script src="../assets/js/core/store.js"></script>
   <script src="../assets/js/core/chrome.js"></script>
   <script src="../assets/js/showroom/forms.js"></script>

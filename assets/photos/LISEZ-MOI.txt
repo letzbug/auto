@@ -1,0 +1,6 @@
+Déposer ici les vraies photos de Luca. Elles remplacent automatiquement les photos provisoires.
+  halle.jpg       Halle, vue large, centre libre (4000 px de large minimum)
+  maison.jpg      Détail de la halle ou portrait, format portrait
+  halle-nuit.jpg  Halle le soir (écran d'entrée du Central Garage)
+  detail.jpg      Détail mécanique
+Les voitures détourées (PNG transparent) se déposent dans le Central Garage, fiche de la voiture.

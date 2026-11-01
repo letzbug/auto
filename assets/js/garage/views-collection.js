@@ -263,7 +263,7 @@
         const list = [...files]; if (!list.length) return;
         U.toast(t('e.processing', { n: list.length }));
         for (const f of list) {
-          try { const r = await M.processImage(f); v.photos.push({ src: r.src, thumb: r.thumb, angle: nextAngle() }); G.dirty = true; }
+          try { const r = await M.processImage(f); v.photos.push({ src: r.src, thumb: r.thumb, angle: nextAngle(), cutout: r.cutout }); if (r.cutout) U.toast(t('e.cutoutDetected'), 'success'); G.dirty = true; }
           catch (e) { U.toast(e.message === 'size' ? t('e.errSize') : t('e.errType', { f: f.name }), 'error'); }
         }
         renderPhotos();
@@ -283,8 +283,8 @@
       });
       U.$('[data-photos]', host).addEventListener('change', (e) => { const s = e.target.closest('[data-angle]'); if (s) { v.photos[+s.dataset.angle].angle = s.value; G.dirty = true; renderPhotos(); } });
       U.$('[data-demo-photo]', host).addEventListener('click', () => {
-        const c = collect(); const sil = M.silhouette(c.body || 'coupe', c.colorHex);
-        v.photos.push({ src: sil, thumb: sil, angle: 'side', placeholder: true }); G.dirty = true; renderPhotos();
+        const c = collect(); const ph = M.plate(c);
+        v.photos.push({ src: ph, thumb: ph, angle: 'front34', placeholder: true }); G.dirty = true; renderPhotos();
       });
       U.$('[data-camera]', host).addEventListener('click', () => openCamera());
 
@@ -391,11 +391,11 @@
 
       function publishMoment(car, r) {
         const ph = car.photos[0];
-        const img = ph && !ph.placeholder ? '' : M.silhouette(car.body, car.colorHex);
+        const real = M.isPhoto(ph);
         const body = document.createElement('div'); body.className = 'publish-moment';
-        body.innerHTML = `<div class="publish-moment__disc"><img alt="" ${img ? `src="${img}"` : M.imgAttrs(ph, car, 'thumb')}></div>
+        body.innerHTML = `<div class="publish-moment__frame${ph && ph.cutout ? ' is-cutout' : ''}"><img alt="" ${M.imgAttrs(ph, car)}></div>
           <h3>${U.esc(r.first ? t('e.pub.title', { car: G.name(car) }) : t('e.pub.back', { car: G.name(car) }))}</h3>
-          <p class="muted">${U.esc(t('e.pub.where'))}</p>
+          <p class="muted">${U.esc(t(real ? 'e.pub.where' : 'e.pub.whereNoPhoto'))}</p>
           ${r.first ? `<p><strong>${U.esc(t('e.pub.notified', { n: r.notified.length }))}</strong></p>
             ${r.notified.length ? `<p class="faint">${r.notified.slice(0, 6).map((m2) => U.esc(U.maskEmail(m2))).join(', ')}${r.notified.length > 6 ? '…' : ''}</p>` : ''}
             <p class="notice"><span>${U.esc(t('e.pub.sim'))}</span></p>` : `<p class="faint">${U.esc(t('e.noRenotify'))}</p>`}`;

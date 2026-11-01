@@ -94,6 +94,7 @@ window.EDP = window.EDP || {};
     S.init();
     EDP.chrome.demoBar('garage');
     const gate = U.$('[data-gate]'); const app = U.$('[data-app]');
+    EDP.chrome.scene(U.$('[data-gate-scene]'), { slot: 'garage', root: '../', creditEl: U.$('[data-gate-credit]') });
     const open = () => { gate.hidden = true; app.hidden = false; G.route(); };
     let entered = false; try { entered = sessionStorage.getItem('edp-gate') === '1'; } catch (e) { entered = false; }
     if (entered) open();

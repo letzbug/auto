@@ -1,5 +1,5 @@
 # EAU DE PÉTROLE — L’essence des légendes
-### Phase A · WOW-Demo · Stand v2 · Konzept & Prototyp: frankG × cameron
+### Phase A · WOW-Demo · Stand v3 (visuelles Redesign) · Konzept & Prototyp: frankG × cameron
 
 Klickbarer Prototyp für Luca (Eau de Pétrole, Steinfort). **Alle Daten sind Demodaten.**
 Kein Build, keine Installation, keine Abhängigkeiten außer Google Fonts.
@@ -24,6 +24,7 @@ Fahrzeug anlegen und „Publier“ drücken: es rollt im Showroom auf die Drehsc
 - `docs/05-DECISIONS-LUCA.md` — Offene Entscheidungen für Luca (auf Französisch, zum Weitergeben)
 - `docs/06-PHOTO-BRIEF.md` — Foto-Briefing für Luca (auf Französisch)
 - `docs/07-DEMO-SICHERHEIT.md` — Woran man die Demo erkennt, welche Daten enthalten sind, Prüfergebnis
+- `docs/08-VISUELLES-REDESIGN.md` — Was sich in v3 sichtbar geändert hat, Platzhalter, benötigte Fotos
 - `supabase/schema-draft.sql` — Datenbank-Entwurf mit RLS (ungetestet, Phase B)
 
 ## Struktur
@@ -36,6 +37,9 @@ assets/js/garage/    analytics (Node-testbar) · charts · garage · views-*
 assets/i18n/     fr (vollständig) · de · en (Website vollständig, Garage teilweise, Rückfall auf FR)
 data/demo-seed.js    Demodaten (3 Fahrzeuge der aktuellen Website + 44 fiktive)
 ```
+
+## Stand v3 (visuelles Redesign, Funktionen unverändert)
+Fotografische Hallenszene statt gezeichneter Kulisse, Bühne mit echter Tiefe für ganze Fotos und freigestellte PNGs, keine gezeichneten Autos mehr, Magazin-Typografie, neuer Look für Fahrzeugseite, Partner, La maison und Central Garage. Details: `docs/08-VISUELLES-REDESIGN.md`. Eigene Fotos in `assets/photos/` ersetzen die Platzhalter automatisch. v2 liegt als `eau-de-petrole-experience-v2-sicherung.zip` daneben.
 
 ## Stand v2 (Änderungen gegenüber v1)
 Grundlage ist v1 unverändert weitergebaut; v1 liegt als `eau-de-petrole-experience-v1-sicherung.zip` daneben.

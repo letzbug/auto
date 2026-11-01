@@ -63,12 +63,30 @@ window.EDP = window.EDP || {};
     });
   };
 
+  /* Plaque typographique : remplace toute voiture dessinée quand il n'y a pas encore de photo */
+  const plateCache = new Map();
+  M.plate = (v = {}) => {
+    const key = `${v.make}|${v.model}`;
+    if (plateCache.has(key)) return plateCache.get(key);
+    const e = (s) => String(s || '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const model = String(v.model || '').length > 22 ? `${String(v.model).slice(0, 21)}…` : v.model;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400"><defs>
+<radialGradient id="g" cx=".5" cy=".42" r=".75"><stop offset="0" stop-color="#2b241d"/><stop offset=".7" stop-color="#16120e"/><stop offset="1" stop-color="#0d0b09"/></radialGradient></defs>
+<rect width="600" height="400" fill="url(#g)"/>
+<line x1="250" y1="140" x2="350" y2="140" stroke="#c29a57" stroke-opacity=".6"/>
+<text x="300" y="186" text-anchor="middle" font-family="Georgia, Times New Roman, serif" font-size="20" fill="#b6aa94">${e(v.make)}</text>
+<text x="300" y="232" text-anchor="middle" font-family="Georgia, Times New Roman, serif" font-size="34" fill="#ece4d2">${e(model)}</text>
+<text x="300" y="286" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" letter-spacing="1" fill="#8a7f6c">Photographie à venir</text></svg>`;
+    const uri = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg).replace(/'/g, '%27')}`;
+    plateCache.set(key, uri); return uri;
+  };
+
   /* Vraie photo (et non silhouette de démonstration) */
   M.isPhoto = (p) => !!(p && !p.placeholder);
 
   /* Image avec repli automatique sur la silhouette si le fichier distant échoue */
   M.imgAttrs = (photo, vehicle, size = 'web') => {
-    const fb = M.silhouette(vehicle.body, vehicle.colorHex);
+    const fb = M.plate(vehicle).replace(/'/g, '%27');
     if (!photo) return `src="${fb}"`;
     const src = size === 'thumb' ? (photo.thumb || photo.src) : photo.src;
     if (src.startsWith('idb:')) return `src="${fb}" data-media="${U.esc(src)}" data-fallback="${fb}"`;
@@ -163,21 +181,33 @@ window.EDP = window.EDP || {};
       img.src = url;
     });
   }
-  function toBlob(img, max, quality) {
+  /* Détecte une image détourée : coins transparents */
+  function hasAlpha(img) {
+    try {
+      const c = document.createElement('canvas'); c.width = 64; c.height = 64;
+      const x = c.getContext('2d'); x.drawImage(img, 0, 0, 64, 64);
+      const d = x.getImageData(0, 0, 64, 64).data;
+      const corner = (px, py) => d[(py * 64 + px) * 4 + 3];
+      return [corner(0, 0), corner(63, 0), corner(0, 63), corner(63, 63)].filter((a) => a < 16).length >= 3;
+    } catch (e) { return false; }
+  }
+  function toBlob(img, max, quality, type = 'image/jpeg') {
     const ratio = Math.min(1, max / Math.max(img.naturalWidth || img.width, img.naturalHeight || img.height));
     const w = Math.round((img.naturalWidth || img.width) * ratio); const h = Math.round((img.naturalHeight || img.height) * ratio);
     const c = document.createElement('canvas'); c.width = w; c.height = h;
     c.getContext('2d').drawImage(img, 0, 0, w, h);
-    return new Promise((res) => c.toBlob((b) => res({ blob: b, w, h }), 'image/jpeg', quality));
+    return new Promise((res) => c.toBlob((b) => res({ blob: b, w, h }), type, quality));
   }
   /* Produit une version web (1600 px) et une vignette (420 px), comme le fera le pipeline de production */
   M.processImage = async (file) => {
     if (!/^image\//.test(file.type)) throw new Error('type');
     if (file.size > 25 * 1024 * 1024) throw new Error('size');
     const img = await loadImage(file);
-    const web = await toBlob(img, 1600, 0.82);
-    const thumb = await toBlob(img, 420, 0.74);
-    return { src: await M.put(web.blob), thumb: await M.put(thumb.blob), w: web.w, h: web.h };
+    const cutout = /png|webp/.test(file.type) && hasAlpha(img);
+    const type = cutout ? 'image/png' : 'image/jpeg';
+    const web = await toBlob(img, cutout ? 2000 : 1600, 0.82, type);
+    const thumb = await toBlob(img, 420, 0.74, type);
+    return { src: await M.put(web.blob), thumb: await M.put(thumb.blob), w: web.w, h: web.h, cutout };
   };
 
   /* ---------------- Piste audio synthétique ----------------

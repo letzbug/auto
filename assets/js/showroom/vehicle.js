@@ -60,29 +60,33 @@
         <nav class="crumbs" aria-label="${U.esc(t('car.crumbs'))}"><a href="index.html#collection">${ICON_BACK}${U.esc(t('car.backToTurntable'))}</a></nav>
         ${banners.map((b) => `<p class="notice car-banner"><span>${U.esc(b)}</span></p>`).join('')}
       </div>
-      <section class="wrap car-hero" aria-labelledby="car-title">
-        <div class="gallery">
-          <button type="button" class="gallery__main${EDP.media.isPhoto(photos[0]) ? ' is-photo' : ''}" data-photo data-gallery-main aria-label="${U.esc(t('car.zoom'))}">
-            <img alt="${U.esc(name)}" ${EDP.media.imgAttrs(photos[0], v)}>
-            ${photos.length > 1 ? `<span class="gallery__count" data-count>1 / ${photos.length}</span>` : ''}
-          </button>
-          ${photos.length > 1 ? `<ul class="gallery__thumbs">${photos.map((p, i) => `<li><button type="button" class="gallery__thumb" data-thumb="${i}" aria-current="${i === 0}" aria-label="${U.esc(t('car.photoN', { n: i + 1 }))}" data-photo><img alt="" loading="lazy" ${EDP.media.imgAttrs(p, v, 'thumb')}></button></li>`).join('')}</ul>` : ''}
-          ${photos.length < EDP.config.recommendedPhotos ? `<p class="gallery__empty">${U.esc(photos.length ? t('car.morePhotosSoon') : t('car.photoSoon'))}</p>` : ''}
+      <section class="car-stage" aria-labelledby="car-title">
+        <button type="button" class="car-stage__media${EDP.media.isPhoto(photos[0]) ? ' is-photo' : ''}" data-photo data-gallery-main aria-label="${U.esc(t('car.zoom'))}">
+          <img alt="${U.esc(name)}" ${EDP.media.imgAttrs(photos[0], v)}>
+          ${photos.length > 1 ? `<span class="gallery__count" data-count>1 / ${photos.length}</span>` : ''}
+        </button>
+        <div class="car-stage__caption wrap">
+          <p class="cap__make">${U.esc(v.make)}</p>
+          <h1 class="cap__model" id="car-title">${U.esc(v.model)}</h1>
+          <p class="cap__meta"><span>${U.esc(v.year || t('car.yearTbc'))}</span><span class="status status--${v.status}">${U.esc(t(`status.${v.status}`))}</span>${v.isNew ? `<span class="cap__new">${U.esc(t('car.new'))}</span>` : ''}</p>
         </div>
-        <div class="car-aside">
-          <p class="car-make">${U.esc(v.make)}</p>
-          <h1 class="car-title display" id="car-title">${U.esc(v.model)}</h1>
-          <span class="status status--${v.status}">${U.esc(t(`status.${v.status}`))}</span>${v.isNew ? ` <span class="tag tag--new">${U.esc(t('car.new'))}</span>` : ''}
-          <div class="car-price"><strong>${U.esc(priceLabel(v))}</strong></div>
+      </section>
+      <div class="wrap">
+        ${photos.length > 1 ? `<ul class="gallery__thumbs">${photos.map((p, i) => `<li><button type="button" class="gallery__thumb" data-thumb="${i}" aria-current="${i === 0}" aria-label="${U.esc(t('car.photoN', { n: i + 1 }))}" data-photo><img alt="" loading="lazy" ${EDP.media.imgAttrs(p, v, 'thumb')}></button></li>`).join('')}</ul>` : ''}
+        ${photos.length < EDP.config.recommendedPhotos ? `<p class="gallery__empty">${U.esc(photos.length ? t('car.morePhotosSoon') : t('car.photoSoon'))}</p>` : ''}
+      </div>
+      <section class="wrap car-brief">
+        <div class="car-brief__lead">
+          <p class="car-brief__price">${U.esc(priceLabel(v))}</p>
           <div class="car-actions">
             ${v.status !== 'sold' ? `<button type="button" class="btn btn--primary" data-visit>${U.esc(t('car.visitCta'))}</button>` : ''}
             <button type="button" class="btn" data-share>${U.esc(t('car.share'))}</button>
           </div>
-          <div class="spec-plate plate">
-            <p class="spec-plate__title">EAU DE PÉTROLE · STEINFORT</p>
-            <dl>${specs.map(([k, val]) => `<dt>${U.esc(t(k))}</dt><dd>${U.esc(val)}</dd>`).join('')}</dl>
-          </div>
-          ${(v.highlights || []).length ? `<div class="car-highlights">${v.highlights.map((h) => `<span class="tag">${U.esc(h)}</span>`).join('')}</div>` : ''}
+          ${(v.highlights || []).length ? `<ul class="car-highlights">${v.highlights.map((h) => `<li>${U.esc(h)}</li>`).join('')}</ul>` : ''}
+        </div>
+        <div class="spec-table">
+          <h2 class="spec-table__title">${U.esc(t('car.specs'))}</h2>
+          <dl>${specs.map(([k, val]) => `<dt>${U.esc(t(k))}</dt><dd>${U.esc(val)}</dd>`).join('')}</dl>
         </div>
       </section>
 
