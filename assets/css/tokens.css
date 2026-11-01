@@ -1,0 +1,87 @@
+/* =========================================================================
+   EAU DE PÉTROLE — Jetons de design
+   Deux variantes, mêmes composants. La variante n'est qu'un outil de décision
+   pour Luca : la version finale n'en gardera qu'une.
+   - THE STAGE         : huile, acier, laiton ; une seule lampe froide.
+   - HERITAGE GARAGE   : brique chaude, émail vert anglais, dorure de peintre
+                         en lettres ; lumière de lampe d'atelier.
+   ========================================================================= */
+:root {
+  --font-display: "Bodoni Moda", "Bodoni 72", Didot, "GFS Baskerville", "Lora", Georgia, serif;
+  --font-ui: "Archivo", "Helvetica Neue", "Liberation Sans", Arial, sans-serif;
+
+  /* Échelle typographique classique (12 · 14 · 16 · 18 · 21 · 24 · 36 · 48 · 60 · 72) */
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.875rem;
+  --fs-md: 1rem;
+  --fs-lg: 1.125rem;
+  --fs-xl: 1.3125rem;
+  --fs-2xl: 1.5rem;
+  --fs-3xl: 2.25rem;
+  --fs-4xl: 3rem;
+  --fs-5xl: 3.75rem;
+  --fs-6xl: 4.5rem;
+
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px; --s-6: 32px; --s-7: 48px; --s-8: 64px; --s-9: 96px;
+  --r-xs: 2px; --r-s: 4px; --r-m: 10px; --r-pill: 999px;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  --ease-turn: cubic-bezier(.33, .0, .15, 1);
+  --measure: 66ch;
+  --wrap: 1240px;
+}
+
+/* ---------------- THE STAGE ---------------- */
+html[data-variant="stage"] {
+  --bg: #17130f;           /* huile de vidange */
+  --bg-2: #1f1914;
+  --surface: #26201a;
+  --surface-2: #30281f;
+  --line: rgba(236, 228, 210, 0.14);
+  --line-strong: rgba(236, 228, 210, 0.28);
+  --text: #ece4d2;          /* émail crème */
+  --text-dim: #b6aa94;
+  --text-faint: #8a7f6c;
+  --accent: #c29a57;        /* laiton */
+  --accent-hi: #dcb874;
+  --accent-ink: #1a140d;
+  --steel: #9aa0a6;
+  --brick: #4f251c;
+  --brick-hi: #6e3427;
+  --mortar: #231a15;
+  --light-rgb: 226, 232, 246;   /* lumière froide */
+  --light-a: 0.17;
+  --floor: #120f0c;
+  --ok: #94b17d;
+  --warn: #e3b052;
+  --sold: #c8654f;
+  --plate-a: #bfc3c6; --plate-b: #7d8287; --plate-ink: #1d1e20;
+  --display-color: var(--text);
+}
+
+/* ---------------- HERITAGE GARAGE ---------------- */
+html[data-variant="heritage"] {
+  --bg: #231912;            /* noyer foncé */
+  --bg-2: #2c2018;
+  --surface: #1e3a2e;       /* émail vert anglais */
+  --surface-2: #25463a;
+  --line: rgba(242, 231, 207, 0.16);
+  --line-strong: rgba(242, 231, 207, 0.32);
+  --text: #f2e7cf;
+  --text-dim: #d3c4a5;
+  --text-faint: #a8977a;
+  --accent: #d6ab4f;        /* dorure */
+  --accent-hi: #ecc672;
+  --accent-ink: #1e150b;
+  --steel: #b7aa90;
+  --brick: #8c4630;
+  --brick-hi: #ad5c3d;
+  --mortar: #5c3b2c;
+  --light-rgb: 255, 194, 118;   /* ampoule d'atelier */
+  --light-a: 0.32;
+  --floor: #1b130e;
+  --ok: #a9c48c;
+  --warn: #f0bb5a;
+  --sold: #d77860;
+  --plate-a: #e6c98a; --plate-b: #a07c3c; --plate-ink: #24190c;
+  --display-color: var(--accent-hi);
+}

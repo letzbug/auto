@@ -1,0 +1,101 @@
+/* =========================================================================
+   EAU DE PÉTROLE — Fiche voiture (brochure numérique)
+   ========================================================================= */
+.page-car .site-head { position: sticky; top: 0; background: color-mix(in srgb, var(--bg) 94%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+.crumbs { padding: var(--s-5) 0 var(--s-3); }
+.crumbs a { display: inline-flex; align-items: center; gap: 8px; color: var(--text-dim); text-decoration: none; font-size: var(--fs-sm); }
+.crumbs a:hover { color: var(--text); }
+.crumbs svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.8; }
+.car-banner { margin-bottom: var(--s-4); }
+
+.car-hero { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--s-7); align-items: start; padding-bottom: var(--s-8); }
+@media (max-width: 980px) { .car-hero { grid-template-columns: 1fr; gap: var(--s-6); } }
+
+/* Galerie : la voiture sous la lampe */
+.gallery__main { position: relative; aspect-ratio: 3 / 2; border-radius: var(--r-m); overflow: hidden; cursor: zoom-in; border: 0; padding: 0; width: 100%; display: block;
+  background: radial-gradient(ellipse 60% 55% at 50% 30%, rgba(var(--light-rgb), calc(var(--light-a) * 1.1)), transparent 70%), linear-gradient(180deg, color-mix(in srgb, var(--brick) 45%, var(--bg)) 0 62%, var(--floor) 62%); }
+.gallery__main img { width: 100%; height: 100%; object-fit: contain; padding: 10% 6% 6%; }
+.gallery__main.is-photo img { object-fit: cover; padding: 0; }
+.gallery__main.is-photo.is-fallback img { object-fit: contain; padding: 10% 6% 6%; }
+.gallery__count { position: absolute; right: 12px; bottom: 12px; font-size: var(--fs-xs); background: rgba(0,0,0,.6); color: #fff; padding: 4px 10px; border-radius: var(--r-pill); }
+.gallery__thumbs { display: flex; gap: var(--s-2); margin-top: var(--s-3); overflow-x: auto; padding-bottom: 4px; list-style: none; margin-left: 0; padding-left: 0; }
+.gallery__thumb { flex: none; width: 96px; aspect-ratio: 3/2; border-radius: var(--r-s); overflow: hidden; border: 2px solid transparent; padding: 0; background: var(--bg-2); cursor: pointer; }
+.gallery__thumb img { width: 100%; height: 100%; object-fit: cover; }
+.gallery__thumb[aria-current="true"] { border-color: var(--accent); }
+.gallery__empty { margin-top: var(--s-3); font-size: var(--fs-xs); color: var(--text-faint); }
+
+.car-make { font-weight: 700; font-size: var(--fs-sm); color: var(--text-dim); letter-spacing: .04em; margin: 0 0 6px; }
+.car-title { font-size: clamp(var(--fs-3xl), 4vw, var(--fs-5xl)); line-height: 1.02; font-weight: 500; margin-bottom: var(--s-3); }
+.car-price { display: flex; align-items: baseline; gap: var(--s-4); flex-wrap: wrap; margin: var(--s-4) 0 var(--s-5); }
+.car-price strong { font-family: var(--font-display); font-size: var(--fs-3xl); font-weight: 500; }
+.car-actions { display: flex; flex-wrap: wrap; gap: var(--s-3); margin-bottom: var(--s-6); }
+.car-highlights { display: flex; flex-wrap: wrap; gap: 6px; margin-top: var(--s-4); }
+
+/* Plaque constructeur gravée */
+.spec-plate { padding: 26px 28px 22px; }
+.spec-plate__title { font-weight: 800; font-size: var(--fs-xs); letter-spacing: .14em; text-align: center; margin: 0 0 14px; opacity: .8; font-stretch: 80%; }
+.spec-plate dl { display: grid; grid-template-columns: auto 1fr; gap: 0; margin: 0; }
+.spec-plate dt, .spec-plate dd { padding: 7px 0; border-bottom: 1px solid rgba(0,0,0,.18); font-size: var(--fs-sm); }
+.spec-plate dt { font-weight: 500; opacity: .8; padding-right: var(--s-4); }
+.spec-plate dd { margin: 0; font-weight: 700; text-align: right; font-stretch: 88%; }
+.spec-plate dl > :nth-last-child(-n+2) { border-bottom: 0; }
+
+/* Section voix */
+.voice { padding: var(--s-7) 0; border-top: 1px solid var(--line); }
+.voice__grid { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: var(--s-7); align-items: center; }
+.voice__title { font-family: var(--font-display); font-size: var(--fs-3xl); color: var(--display-color); }
+@media (max-width: 860px) { .voice__grid { grid-template-columns: 1fr; gap: var(--s-4); } }
+.player { display: grid; grid-template-columns: 72px 1fr; gap: var(--s-4); align-items: center; padding: var(--s-4) var(--s-5); border-radius: 44px var(--r-m) var(--r-m) 44px; background: var(--bg-2); border: 1px solid var(--line-strong); }
+.player__play { width: 72px; height: 72px; border-radius: 50%; border: 0; cursor: pointer; display: grid; place-items: center; color: var(--accent-ink);
+  background: radial-gradient(circle at 35% 30%, var(--accent-hi), var(--accent) 55%, color-mix(in srgb, var(--accent) 50%, black)); box-shadow: inset 0 0 0 3px rgba(255,255,255,.25), 0 6px 18px rgba(0,0,0,.4); }
+.player__play svg { width: 28px; height: 28px; }
+.player__play[disabled] { opacity: .4; cursor: not-allowed; }
+.player__body { position: relative; min-width: 0; }
+.player__title { margin: 0 0 6px; font-weight: 600; font-size: var(--fs-sm); }
+.player__wave { position: relative; height: 44px; }
+.player__bars { position: absolute; inset: 0; display: flex; align-items: center; gap: 2px; }
+.player__bars i { flex: 1; background: var(--line-strong); border-radius: 2px; min-height: 3px; }
+.player__bars--done { clip-path: inset(0 100% 0 0); }
+.player__bars--done i { background: var(--accent); }
+.player__seek { position: absolute; left: 0; right: 0; top: 22px; height: 48px; margin: 0; opacity: 0; cursor: pointer; }
+.player__seek:focus-visible + .player__row, .player__body:focus-within .player__wave { outline: 2px solid var(--accent-hi); outline-offset: 4px; border-radius: 4px; }
+.player__row { display: flex; justify-content: space-between; align-items: center; gap: var(--s-3); margin-top: 6px; }
+.player__time { font-size: var(--fs-xs); color: var(--text-dim); }
+.player__vol { display: inline-flex; align-items: center; gap: 6px; }
+.player__mute { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); background: transparent; cursor: pointer; display: grid; place-items: center; color: var(--text); }
+.player__mute svg { width: 18px; height: 18px; }
+.player__volume { width: 96px; accent-color: var(--accent); }
+.player__note { font-size: var(--fs-xs); color: var(--text-faint); margin: var(--s-2) 0 0 var(--s-4); }
+.player__transcript { margin-top: var(--s-3); font-size: var(--fs-sm); color: var(--text-dim); }
+.player__transcript summary { cursor: pointer; color: var(--text); }
+
+/* Les Notes d'une légende : la pyramide olfactive, du premier regard au fond */
+.notes { padding: var(--s-8) 0; border-top: 1px solid var(--line); text-align: center; }
+.notes__title { font-family: var(--font-display); font-size: clamp(var(--fs-3xl), 4vw, var(--fs-5xl)); color: var(--display-color); font-weight: 400; margin-bottom: var(--s-3); }
+.notes__intro { color: var(--text-dim); max-width: 52ch; margin: 0 auto var(--s-7); }
+.pyramid { list-style: none; margin: 0 auto; padding: 0; display: grid; gap: 0; justify-items: center; }
+.pyramid li { position: relative; padding: var(--s-5) var(--s-6); border-top: 1px solid var(--line-strong); width: 100%; }
+.pyramid li:nth-child(1) { max-width: 520px; }
+.pyramid li:nth-child(2) { max-width: 720px; }
+.pyramid li:nth-child(3) { max-width: 920px; border-bottom: 1px solid var(--line-strong); }
+.pyramid__label { font-family: var(--font-display); font-style: italic; font-size: var(--fs-2xl); color: var(--accent-hi); margin: 0; }
+.pyramid__sub { font-size: var(--fs-xs); color: var(--text-faint); margin: 2px 0 var(--s-3); }
+.pyramid__text { font-family: var(--font-display); font-size: var(--fs-xl); line-height: 1.5; max-width: 56ch; margin: 0 auto var(--s-3); }
+.notes__empty { color: var(--text-dim); max-width: 46ch; margin: 0 auto; padding: var(--s-5); border: 1px dashed var(--line-strong); border-radius: var(--r-m); }
+
+/* État, restauration, historique */
+.car-details { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--s-8); padding: var(--s-8) 0; border-top: 1px solid var(--line); }
+.car-details h2 { font-family: var(--font-display); font-size: var(--fs-2xl); margin-bottom: var(--s-3); color: var(--display-color); }
+.car-details .block + .block { margin-top: var(--s-6); }
+.timeline { list-style: none; margin: 0; padding: 0; border-left: 1px solid var(--line-strong); }
+.timeline li { position: relative; padding: 0 0 var(--s-5) var(--s-5); }
+.timeline li::before { content: ""; position: absolute; left: -5px; top: 9px; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); }
+.timeline__year { font-family: var(--font-display); font-size: var(--fs-2xl); line-height: 1.1; }
+.timeline p { margin: 2px 0 6px; color: var(--text-dim); }
+@media (max-width: 860px) { .car-details { grid-template-columns: 1fr; gap: var(--s-6); } }
+
+.similar { padding: var(--s-7) 0 var(--s-8); border-top: 1px solid var(--line); }
+.similar__grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: var(--s-5); }
+.car-missing { padding: var(--s-9) 0; text-align: center; }
+.car-missing h1 { font-family: var(--font-display); font-size: var(--fs-4xl); margin-bottom: var(--s-4); }
+.lightbox img { width: 100%; border-radius: var(--r-s); }

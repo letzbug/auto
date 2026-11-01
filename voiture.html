@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="fr" data-variant="stage">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Eau de Pétrole</title>
+  <meta name="description" content="Fiche voiture Eau de Pétrole.">
+  <!-- Prototype : ne pas indexer. En production, cette page est rendue côté serveur (voir docs/04-ARCHITECTURE.md). -->
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#17130f">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%2317130f'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-family='Georgia,serif' font-size='34' fill='%23c29a57'%3EP%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&display=swap">
+  <link rel="stylesheet" href="assets/css/tokens.css">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/showroom.css">
+  <link rel="stylesheet" href="assets/css/vehicle.css">
+  <script src="assets/js/core/util.js"></script>
+</head>
+<body class="page-car">
+  <a class="skip-link" href="#main" data-i18n="ui.skip"></a>
+  <div data-demo-bar></div>
+
+  <header class="site-head">
+    <a class="brand" href="index.html">
+      <span class="brand__label"><span class="brand__name display">Eau de Pétrole</span><span class="brand__sub" data-i18n="brand.sub"></span></span>
+    </a>
+    <nav class="site-nav" id="site-nav" data-i18n-attr="aria-label:nav.label">
+      <a href="index.html#collection" data-i18n="nav.collection"></a>
+      <a href="index.html#recherche" data-i18n="nav.search"></a>
+      <a href="index.html#evenements" data-i18n="nav.events"></a>
+      <a href="index.html#maison" data-i18n="nav.house"></a>
+    </nav>
+    <div class="lang-switch" role="group" data-i18n-attr="aria-label:nav.lang">
+      <button type="button" data-lang-btn="fr" lang="fr">FR</button>
+      <button type="button" data-lang-btn="de" lang="de">DE</button>
+      <button type="button" data-lang-btn="en" lang="en">EN</button>
+    </div>
+    <button type="button" class="btn btn--small nav-toggle" aria-expanded="false" aria-controls="site-nav" data-i18n="nav.menu"></button>
+  </header>
+
+  <main id="main" data-car></main>
+
+  <footer class="site-foot">
+    <div class="wrap site-foot__credit">
+      <span>Eau de Pétrole, 22 Rue du Luxembourg, L-8440 Steinfort, <a href="tel:+352661333330">+352 661 333 330</a></span>
+      <span data-i18n="foot.credit"></span>
+    </div>
+  </footer>
+
+  <script src="assets/i18n/fr.js"></script>
+  <script src="assets/i18n/de.js"></script>
+  <script src="assets/i18n/en.js"></script>
+  <script src="assets/js/core/i18n.js"></script>
+  <script src="assets/js/core/match.js"></script>
+  <script src="assets/js/core/media.js"></script>
+  <script src="data/demo-seed.js"></script>
+  <script src="assets/js/core/store.js"></script>
+  <script src="assets/js/core/chrome.js"></script>
+  <script src="assets/js/showroom/forms.js"></script>
+  <script src="assets/js/showroom/audio-player.js"></script>
+  <script src="assets/js/showroom/vehicle.js"></script>
+</body>
+</html>
