@@ -7,8 +7,8 @@
                          en lettres ; lumière de lampe d'atelier.
    ========================================================================= */
 :root {
-  --font-display: "Bodoni Moda", "Bodoni 72", Didot, "GFS Baskerville", "Lora", Georgia, serif;
-  --font-ui: "Archivo", "Helvetica Neue", "Liberation Sans", Arial, sans-serif;
+  --font-display: "Barlow Condensed", "Arial Narrow", Impact, sans-serif;
+  --font-ui: "Manrope", "Helvetica Neue", Arial, sans-serif;
 
   /* Échelle typographique classique (12 · 14 · 16 · 18 · 21 · 24 · 36 · 48 · 60 · 72) */
   --fs-xs: 0.75rem;

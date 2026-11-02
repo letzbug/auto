@@ -1,6 +1,30 @@
 /* Français — langue par défaut et langue de secours */
 window.EDP = window.EDP || {}; EDP.i18nDicts = EDP.i18nDicts || {};
 EDP.i18nDicts.fr = {
+  'services.eyebrow': 'L’ATELIER DES SERVICES',
+  'services.title': 'Nos services',
+  'services.lede': 'Au-delà de la vente : un accompagnement pour chaque étape de la vie de votre automobile de collection.',
+  'services.cta': 'Parler de ce service',
+  'services.footer': 'Votre projet mérite une attention particulière.',
+  'services.immatriculation.title': 'IMMATRICULATION',
+  'services.immatriculation.desc': 'Eau de Pétrole accompagne les démarches d’immatriculation au Luxembourg et la constitution des dossiers de véhicule historique auprès de la SNCA.',
+  'services.controle.title': 'CONTRÔLE TECHNIQUE',
+  'services.controle.desc': 'Organisation du contrôle technique et d’un pré-contrôle par un garage partenaire pour anticiper les éventuels défauts.',
+  'services.depot.title': 'DÉPÔT',
+  'services.depot.desc': 'Stationnement sécurisé au Luxembourg, dans un hangar équipé d’une centrale d’intrusion, de caméras et d’une détection incendie.',
+  'services.mariages.title': 'MARIAGES',
+  'services.mariages.desc': 'Mise à disposition de voitures de collection pour les mariages, les souvenirs et les séances photo.',
+  'services.transport.title': 'TRANSPORT',
+  'services.transport.desc': 'Transport de véhicules en Europe et à l’international avec des partenaires, et assistance pour les formalités d’importation et d’exportation.',
+  'services.depotvente.title': 'DÉPÔT-VENTE',
+  'services.depotvente.desc': 'Prise en charge de la mise en vente d’un véhicule de collection et recherche d’acquéreurs au sein du réseau Eau de Pétrole.',
+  'services.flotte.title': 'GESTION DE FLOTTE',
+  'services.flotte.desc': 'Gestion de collections : immatriculations, entretien, contrôle technique et suivi des documents administratifs.',
+  'services.rallye.title': 'RALLYE',
+  'services.rallye.desc': 'Organisation de sorties et de petits rallyes, ainsi que de parcours personnalisés entre amis ou en famille.',
+  'services.expertise.title': 'EXPERTISE',
+  'services.expertise.desc': 'Mise en relation avec des experts agréés pour l’évaluation d’un véhicule, l’assurance et les démarches liées au statut de véhicule historique.',
+
   /* Interface commune */
   'ui.skip': 'Aller au contenu',
   'ui.close': 'Fermer',
@@ -28,6 +52,7 @@ EDP.i18nDicts.fr = {
   'nav.label': 'Navigation principale',
   'nav.collection': 'Collection',
   'nav.search': 'Recherche',
+  'nav.services': 'Services',
   'nav.events': 'Événements',
   'nav.partners': 'Partenaires',
   'nav.house': 'La maison',
@@ -150,7 +175,7 @@ EDP.i18nDicts.fr = {
   'notes.empty': 'Luca rédigera bientôt les notes de cette voiture.',
 
   /* Recherche */
-  'search.title': 'Votre prochaine voiture',
+  'search.title': 'Votre prochaine légende',
   'search.lede': 'Dites-nous ce que vous cherchez. Si elle n’est pas dans la collection, Luca la cherche pour vous.',
   'search.makePh': 'Volkswagen',
   'search.model': 'Modèle',

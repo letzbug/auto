@@ -1,0 +1,16 @@
+/* EAU DE PÉTROLE — Automotive Heritage typography (v4) */
+/* No layout/JS logic changes. Barlow Condensed for automotive headings;
+   Manrope for navigation, body copy, dashboard and forms. */
+.brand__name, .side__brand strong { font-family:var(--font-display); font-weight:700; letter-spacing:.025em; }
+.brand__name { font-size:29px; }
+.hall__opening-name { font-family:var(--font-display); font-style:normal; font-weight:700; letter-spacing:.035em; text-transform:uppercase; }
+.hall__opening-line, .hall__title { font-family:var(--font-ui); font-style:normal; font-weight:500; letter-spacing:.12em; text-transform:uppercase; }
+.cap__model { font-weight:700; font-style:normal; letter-spacing:.015em; text-transform:uppercase; font-size:clamp(44px,6.1vw,94px); line-height:.94; }
+.section__title { font-weight:700; font-style:normal; letter-spacing:.01em; text-transform:uppercase; font-size:clamp(39px,5vw,72px); line-height:.96; max-width:20ch; }
+.dream__title { font-weight:700; font-style:normal; letter-spacing:.015em; text-transform:uppercase; font-size:clamp(37px,4.1vw,59px); line-height:1.0; }
+.maison__quote { font-weight:600; font-style:normal; font-size:clamp(28px,3.25vw,46px); line-height:1.12; letter-spacing:.012em; }
+.event__title, .enamel__name, .car-card__name, .result-row__name { font-weight:600; letter-spacing:.01em; }
+.desk__title, .gate__title, .panel__title, .reading__title, .step__head h2 { font-weight:700; font-style:normal; letter-spacing:.012em; }
+.g-value, .reading__n { font-weight:600; }
+.site-nav a { font-weight:600; }
+@media(max-width:700px) { .cap__model{font-size:clamp(36px,10vw,63px)} .section__title{font-size:clamp(34px,9vw,52px)} }
