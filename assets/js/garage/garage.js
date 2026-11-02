@@ -69,7 +69,7 @@ window.EDP = window.EDP || {};
 
   /* ---------- Routeur ---------- */
   G.route = () => {
-    const parts = (location.hash.replace(/^#\/?/, '') || 'cockpit').split('/');
+    const parts = (location.hash.replace(/^#\/?/, '').split('?')[0] || 'cockpit').split('/');
     let name = parts[0]; const params = parts.slice(1);
     if (name === 'collection' && params[0]) name = 'editor';
     if (!G.views[name]) name = 'cockpit';

@@ -36,20 +36,32 @@
       const fmtLabel = (iso) => U.fmtShort(iso);
       host.innerHTML = `
         ${head(t('g.title.cockpit'), U.esc(periodText(p)), pc, `<a class="btn btn--primary" href="#/collection/new">${U.esc(t('g.newCar'))}</a>`)}
-        <section class="cluster" aria-label="${U.esc(t('g.cluster'))}">
-          ${CH.gauge({ value: c.available, max: Math.max(10, c.stockTotal), label: t('g.k.available'), sub: t('g.k.ofStock', { n: c.stockTotal }) })}
-          ${CH.gauge({ value: c.newInPeriod, max: Math.max(5, c.newInPeriod), label: t('g.k.new'), sub: t('g.k.inPeriod') })}
-          ${CH.gauge({ value: c.reserved, max: Math.max(5, c.reserved), label: t('g.k.reserved'), sub: t('g.k.now') })}
-          ${CH.gauge({ value: c.soldInPeriod, max: Math.max(5, c.soldInPeriod), label: t('g.k.sold'), sub: t('g.k.soldTotal', { n: c.soldTotal }) })}
+        <section class="cluster cluster--cockpit" aria-label="${U.esc(t('g.cluster'))}">
+          <a class="cluster__item cluster__item--primary" href="#/collection?status=published" title="${U.esc(t('g.dial.openAvailable'))}">
+            ${CH.gauge({ value: c.available, pointerValue: c.stockTotal ? c.available / c.stockTotal * 100 : 0, max: 100, fixedMax: true, scaleUnit: '%', label: t('g.k.available'), sub: t('g.dial.available', { n: c.stockTotal, pct: c.stockTotal ? Math.round(c.available / c.stockTotal * 100) : 0 }), id: 'dial-available' })}
+            <span class="cluster__tap">${U.esc(t('g.dial.click'))} ↗</span>
+          </a>
+          <a class="cluster__item cluster__item--aux" href="#/collection?status=arrivals&period=${encodeURIComponent(p.key)}${p.key === 'custom' ? `&from=${encodeURIComponent(new Date(p.from).toISOString().slice(0, 10))}&to=${encodeURIComponent(new Date(p.to).toISOString().slice(0, 10))}` : ''}" title="${U.esc(t('g.dial.openNew'))}">
+            ${CH.gauge({ value: c.newInPeriod, max: Math.max(5, c.newInPeriod), label: t('g.k.new'), sub: t('g.dial.new', { n: c.newInPeriod }) })}
+            <span class="cluster__tap">${U.esc(t('g.dial.click'))} ↗</span>
+          </a>
+          <a class="cluster__item cluster__item--aux" href="#/collection?status=reserved" title="${U.esc(t('g.dial.openReserved'))}">
+            ${CH.gauge({ value: c.reserved, max: Math.max(1, c.stockTotal), label: t('g.k.reserved'), sub: t('g.dial.reserved', { n: c.stockTotal }) })}
+            <span class="cluster__tap">${U.esc(t('g.dial.click'))} ↗</span>
+          </a>
+          <a class="cluster__item cluster__item--primary" href="#/collection?status=sold&period=${encodeURIComponent(p.key)}${p.key === 'custom' ? `&from=${encodeURIComponent(new Date(p.from).toISOString().slice(0, 10))}&to=${encodeURIComponent(new Date(p.to).toISOString().slice(0, 10))}` : ''}" title="${U.esc(t('g.dial.openSold'))}">
+            ${CH.gauge({ value: c.soldInPeriod, max: Math.max(5, c.soldInPeriod), label: t('g.k.sold'), sub: t('g.dial.sold', { n: c.soldTotal }) })}
+            <span class="cluster__tap">${U.esc(t('g.dial.click'))} ↗</span>
+          </a>
         </section>
         <div class="odos">
           ${CH.odometer(c.searches, t('g.k.searches'), t('g.def.searches'))}
           ${CH.odometer(c.uniqueSearchers, t('g.k.uniqueSearchers'), t('g.def.unique'))}
           ${CH.odometer(c.persons, t('g.k.persons'), t('g.def.persons'))}
-          ${CH.odometer(c.visits, t('g.k.visits'))}
-          ${CH.odometer(c.mandatesNew, t('g.k.mandates'))}
-          ${CH.odometer(c.alertsActive, t('g.k.alerts'))}
-          ${CH.odometer(c.notificationsSent, t('g.k.notifications'))}
+          ${CH.odometer(c.visits, t('g.k.visits'), t('g.dial.helpVisits'))}
+          ${CH.odometer(c.mandatesNew, t('g.k.mandates'), t('g.dial.helpMandates'))}
+          ${CH.odometer(c.alertsActive, t('g.k.alerts'), t('g.dial.helpAlerts'))}
+          ${CH.odometer(c.notificationsSent, t('g.k.notifications'), t('g.dial.helpNotifications'))}
         </div>
         ${readingStrip(c, A.radar(snap, p).top10[0])}
         <div class="row row--wide">

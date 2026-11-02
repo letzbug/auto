@@ -27,10 +27,26 @@
 
   G.register('collection', {
     render(host) {
+      const query = new URLSearchParams(location.hash.split('?')[1] || '');
+      const linkedStatus = query.get('status');
+      if (linkedStatus && ['published', 'reserved', 'sold', 'arrivals'].includes(linkedStatus)) st.status = linkedStatus;
+      const linkedPeriod = query.get('period');
+      const validPeriod = ['today','7d','30d','90d','year','custom'].includes(linkedPeriod) ? linkedPeriod : '30d';
+      const customDates = validPeriod === 'custom' && /^\d{4}-\d{2}-\d{2}$/.test(query.get('from') || '') && /^\d{4}-\d{2}-\d{2}$/.test(query.get('to') || '') ? { from: query.get('from'), to: query.get('to') } : null;
+      const arrivalPeriod = validPeriod === 'custom' && !customDates ? '30d' : validPeriod;
       const all = S.vehicles();
       const views = {}; S.snapshot().analytics.forEach((e) => { if (e.type === 'view' && Date.now() - new Date(e.ts) < 30 * U.DAY) views[e.vehicleId] = (views[e.vehicleId] || 0) + 1; });
       let list = all;
-      if (st.status !== 'all') list = list.filter((v) => v.status === st.status);
+      if (st.status === 'arrivals') {
+        const period = EDP.analytics.period(arrivalPeriod, Date.now(), customDates);
+        list = list.filter((v) => v.firstPublishedAt && new Date(v.firstPublishedAt).getTime() >= period.from && new Date(v.firstPublishedAt).getTime() <= period.to);
+      } else if (st.status !== 'all') {
+        list = list.filter((v) => v.status === st.status);
+        if (st.status === 'sold' && linkedPeriod) {
+          const period = EDP.analytics.period(arrivalPeriod, Date.now(), customDates);
+          list = list.filter((v) => v.soldAt && new Date(v.soldAt).getTime() >= period.from && new Date(v.soldAt).getTime() <= period.to);
+        }
+      }
       if (st.make) list = list.filter((v) => v.make === st.make);
       if (st.q) { const q = U.norm(st.q); list = list.filter((v) => U.norm(`${v.make} ${v.model} ${v.year || ''} ${v.slug}`).includes(q)); }
       list = sorted(list);
@@ -45,7 +61,7 @@
           <div class="desk__actions"><a class="btn btn--primary" href="#/collection/new">${U.esc(t('g.newCar'))}</a></div></header>
         <div class="toolbar">
           <div class="field field--grow"><label for="c-q">${U.esc(t('filter.q'))}</label><input class="input" id="c-q" type="search" value="${U.esc(st.q)}" placeholder="${U.esc(t('filter.qPh'))}"></div>
-          <div class="field"><label for="c-st">${U.esc(t('m.status'))}</label><select class="select" id="c-st">${opt('all', t('filter.st.all'), st.status)}${['draft', 'published', 'reserved', 'sold', 'archived'].map((s) => opt(s, t(`status.${s}`), st.status)).join('')}</select></div>
+          <div class="field"><label for="c-st">${U.esc(t('m.status'))}</label><select class="select" id="c-st">${opt('all', t('filter.st.all'), st.status)}${['draft', 'published', 'reserved', 'sold', 'archived'].map((s) => opt(s, t(`status.${s}`), st.status)).join('')}${opt('arrivals', t('g.k.new'), st.status)}</select></div>
           <div class="field"><label for="c-mk">${U.esc(t('filter.make'))}</label><select class="select" id="c-mk">${opt('', t('filter.allMakes'), st.make)}${makes.map((m) => opt(m, m, st.make)).join('')}</select></div>
           <div class="field"><label for="c-so">${U.esc(t('c.sort'))}</label><select class="select" id="c-so">${['updated', 'published', 'priceAsc', 'priceDesc', 'year', 'make'].map((s) => opt(s, t(`c.sort.${s}`), st.sort)).join('')}</select></div>
         </div>
@@ -70,7 +86,7 @@
 
       const re = () => G.route();
       U.$('#c-q', host).addEventListener('input', U.debounce((e) => { st.q = e.target.value; st.page = 0; re(); setTimeout(() => { const i = U.$('#c-q'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }, 0); }, 250));
-      U.$('#c-st', host).addEventListener('change', (e) => { st.status = e.target.value; st.page = 0; re(); });
+      U.$('#c-st', host).addEventListener('change', (e) => { st.status = e.target.value; st.page = 0; history.replaceState(null, '', '#/collection'); re(); });
       U.$('#c-mk', host).addEventListener('change', (e) => { st.make = e.target.value; st.page = 0; re(); });
       U.$('#c-so', host).addEventListener('change', (e) => { st.sort = e.target.value; re(); });
       U.$$('[data-page]', host).forEach((b) => b.addEventListener('click', () => { st.page += +b.dataset.page; re(); }));

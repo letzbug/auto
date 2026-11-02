@@ -14,21 +14,20 @@ window.EDP = window.EDP || {};
   const niceMax = (v) => { if (v <= 5) return 5; const p = Math.pow(10, Math.floor(Math.log10(v))); const n = v / p; return (n <= 2 ? 2 : n <= 5 ? 5 : 10) * p; };
 
   /* Cadran : l'aiguille balaie à l'ouverture, comme au contact */
-  CH.gauge = ({ value, max, label, sub = '', id }) => {
-    const m = Math.max(niceMax(max || value || 1), value);
+  CH.gauge = ({ value, max, label, sub = '', id, pointerValue, fixedMax = false, scaleUnit = '' }) => {
+    const m = fixedMax ? Math.max(1, Number(max) || 1) : Math.max(niceMax(max || value || 1), value);
     const A0 = -125; const A1 = 125; const cx = 110; const cy = 110;
-    const ang = A0 + ((A1 - A0) * Math.min(value, m)) / m;
+    const ang = A0 + ((A1 - A0) * Math.min(pointerValue === undefined ? value : pointerValue, m)) / m;
     let ticks = '';
     for (let i = 0; i <= 20; i += 1) {
       const a = A0 + ((A1 - A0) * i) / 20; const major = i % 5 === 0;
       const [x0, y0] = pol(cx, cy, major ? 74 : 79, a); const [x1, y1] = pol(cx, cy, 86, a);
       ticks += `<line x1="${x0.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${x1.toFixed(1)}" y2="${y1.toFixed(1)}" class="${major ? 'g-major' : 'g-minor'}"/>`;
-      if (major) { const [tx, ty] = pol(cx, cy, 60, a); ticks += `<text x="${tx.toFixed(1)}" y="${(ty + 4).toFixed(1)}" class="g-num">${Math.round((m * i) / 20)}</text>`; }
+      if (major) { const [tx, ty] = pol(cx, cy, 60, a); ticks += `<text x="${tx.toFixed(1)}" y="${(ty + 4).toFixed(1)}" class="g-num">${Math.round((m * i) / 20)}${scaleUnit}</text>`; }
     }
     return `<figure class="gauge" data-gauge="${ang.toFixed(1)}" id="${id || U.uid('g')}">
       <svg viewBox="0 0 220 222" role="img" aria-label="${U.esc(`${label} : ${value}`)}">
         <circle cx="${cx}" cy="${cy}" r="102" class="g-bezel"/><circle cx="${cx}" cy="${cy}" r="94" class="g-face"/>
-        <path d="${arc(cx, cy, 86, A1 - 40, A1)}" class="g-zone"/>
         ${ticks}
         <g class="g-needle" style="transform: rotate(${A0}deg)"><path d="M${cx - 3} ${cy + 14}L${cx} ${cy - 82}L${cx + 3} ${cy + 14}Z"/></g>
         <circle cx="${cx}" cy="${cy}" r="9" class="g-cap"/>
@@ -48,8 +47,9 @@ window.EDP = window.EDP || {};
   /* Compteur à rouleaux */
   CH.odometer = (value, label, hint = '') => {
     const digits = String(Math.max(0, Math.round(value))).padStart(4, '0').split('');
-    return `<div class="odo" title="${U.esc(hint)}"><span class="odo__drums" aria-hidden="true">${digits.map((d) => `<i>${d}</i>`).join('')}</span>
-      <span class="odo__label">${U.esc(label)}</span><span class="visually-hidden">${U.esc(`${label} : ${value}`)}</span></div>`;
+    return `<div class="odo"><span class="odo__drums" aria-hidden="true">${digits.map((d) => `<i>${d}</i>`).join('')}</span>
+      <span class="odo__bottom"><span class="odo__label">${U.esc(label)}</span>${hint ? `<details class="odo__help"><summary aria-label="${U.esc(label + ' — information')}">i</summary><p>${U.esc(hint)}</p></details>` : ''}</span>
+      <span class="visually-hidden">${U.esc(`${label} : ${value}`)}</span></div>`;
   };
 
   /* Courbes temporelles */
