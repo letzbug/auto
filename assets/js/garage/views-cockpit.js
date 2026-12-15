@@ -11,7 +11,7 @@
 
   const periodText = (p) => (p.key === 'custom' ? `${U.fmtDate(p.from)} – ${U.fmtDate(p.to)}` : t(`g.period.long.${p.key}`));
   const head = (title, sub, pc, extra = '') => `<header class="desk__head"><div><h1 class="desk__title">${U.esc(title)}</h1>
-    <p class="desk__sub">${sub} <span class="demo-flag">${U.esc(t('g.demoData'))}</span></p></div><div class="desk__actions">${pc.html}${extra}</div></header>`;
+    <p class="desk__sub">${sub} <span class="demo-flag">${DEMO?U.esc(t('g.demoData')):'Visites et recherches anonymes non mesurées'}</span></p></div><div class="desk__actions">${pc.html}${extra}</div></header>`;
 
   /* ---------- Lire les trois chiffres sans se tromper ----------
      Recherches ≠ chercheurs uniques ≠ personnes. Exemple calculé en direct
@@ -29,7 +29,7 @@
   }
 
   /* ======================= COCKPIT ======================= */
-  G.register('cockpit', {
+  G.register('chiffres', {
     render(host) {
       const p = G.currentPeriod(); const snap = S.snapshot(); const c = A.cockpit(snap, p);
       const pc = G.periodControl(() => G.route());

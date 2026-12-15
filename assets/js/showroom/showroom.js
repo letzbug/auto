@@ -1,12 +1,12 @@
 /* =========================================================================
    EAU DE PÉTROLE — Showroom (page d'accueil)
    ========================================================================= */
-(function (EDP) {
+(async function (EDP) {
   'use strict';
   const U = EDP.util; const S = EDP.store; const F = EDP.forms; const t = (k, v) => EDP.i18n.t(k, v);
 
   EDP.i18n.init();
-  S.init();
+  try{await S.init()}catch(e){document.querySelector('main').innerHTML='<p class="wrap">Catalogue indisponible. Contactez le showroom au +352 661 333 330.</p>';return}
   EDP.chrome.demoBar('showroom');
   EDP.chrome.scene(U.$('[data-scene]'), { creditEl: U.$('[data-hall-credit]') });
   EDP.chrome.nav();
@@ -179,7 +179,7 @@
     const img = ev.image ? await EDP.media.url(ev.image) : null;
     U.modal({
       title: ev.title,
-      body: `${img ? `<img src="${img}" alt="" style="border-radius:6px;margin-bottom:16px">` : ''}<p><strong>${U.esc(U.fmtDate(`${ev.date}T12:00:00`, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))}${ev.time ? `, ${U.esc(ev.time)}` : ''}</strong><br>${U.esc(ev.place || '')}</p><p>${U.esc(ev.description || '')}</p>${ev.link ? `<p><a href="${U.esc(ev.link)}" target="_blank" rel="noopener">${U.esc(t('events.link'))}</a></p>` : ''}${ev.demo ? `<p class="faint">${U.esc(t('events.demoNote'))}</p>` : ''}`,
+      body: `${img ? `<img src="${U.esc(img)}" alt="" style="border-radius:6px;margin-bottom:16px">` : ''}<p><strong>${U.esc(U.fmtDate(`${ev.date}T12:00:00`, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))}${ev.time ? `, ${U.esc(ev.time)}` : ''}</strong><br>${U.esc(ev.place || '')}</p><p>${U.esc(ev.description || '')}</p>${safeUrl(ev.link) ? `<p><a href="${U.esc(ev.link)}" target="_blank" rel="noopener">${U.esc(t('events.link'))}</a></p>` : ''}${ev.demo ? `<p class="faint">${U.esc(t('events.demoNote'))}</p>` : ''}`,
       actions: [{ label: t('ui.close'), kind: 'primary' }],
     });
   });
@@ -192,7 +192,7 @@
       const inner = `<span class="enamel__logo">${p.logo ? `<img alt="" data-media="${U.esc(p.logo)}">` : U.esc(mono)}</span>
         <span><span class="enamel__cat">${U.esc(t(`partner.cat.${p.category}`))}</span><br><span class="enamel__name">${U.esc(p.name)}</span>
         <p class="enamel__desc">${U.esc(p.description || '')}</p></span>`;
-      return p.website ? `<a class="enamel" href="${U.esc(p.website)}" target="_blank" rel="noopener">${inner}</a>` : `<div class="enamel">${inner}</div>`;
+      return safeUrl(p.website) ? `<a class="enamel" href="${U.esc(p.website)}" target="_blank" rel="noopener">${inner}</a>` : `<div class="enamel">${inner}</div>`;
     }).join('');
     const demoNote = U.$('[data-partners-note]');
     if (demoNote) demoNote.hidden = !S.publicPartners().some((p) => p.demo);
@@ -228,6 +228,6 @@
     if (r.placeholder) U.$('[data-house-credit]').textContent = r.credit;
   });
   if (stage.length > 1 && !U.reducedMotion()) {
-    setTimeout(() => { hall.classList.add('is-open'); tt.setItems(stage, { spinFrom: -1.4 }); }, 1700);
+    setTimeout(() => { hall.classList.add('is-open'); tt.setItems(stage, { spinFrom: -1.4 }); }, 1050);
   } else hall.classList.add('is-open');
 })(window.EDP);

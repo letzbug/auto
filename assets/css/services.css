@@ -3,7 +3,7 @@
 .page-services .site-head { position:absolute; top:40px; }
 .page-services .site-nav a[aria-current="page"]{border-bottom-color:var(--accent);color:var(--accent-hi)}
 .services-hero {position:relative;min-height:530px;display:flex;align-items:flex-end;padding:165px 0 82px;overflow:hidden;background:#17120f;isolation:isolate;}
-.services-hero::before {content:"";position:absolute;inset:0;z-index:-2;background:linear-gradient(90deg,rgba(10,8,7,.96) 0%,rgba(10,8,7,.70) 52%,rgba(10,8,7,.28) 100%),url("../photos/halle.jpg") center 45% / cover no-repeat;filter:saturate(.82)}
+.services-hero::before {content:"";position:absolute;inset:0;z-index:-2;background:linear-gradient(90deg,rgba(10,8,7,.96) 0%,rgba(10,8,7,.70) 52%,rgba(10,8,7,.28) 100%),url("../garage.webp") center 45% / cover no-repeat;filter:saturate(.82)}
 .services-hero::after {content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(0deg,var(--bg),transparent 44%);}
 .services-hero__inner{position:relative;}
 .services-kicker{font-size:12px;letter-spacing:.26em;color:var(--accent-hi);font-weight:800;margin-bottom:22px;}

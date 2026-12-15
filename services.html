@@ -2,26 +2,30 @@
 <html lang="fr" data-variant="stage">
 <head>
   <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://*.supabase.co blob: data:; script-src 'self'; img-src 'self' data: blob: https://static.wixstatic.com; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; frame-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Services — Eau de Pétrole</title>
   <meta name="description" content="Immatriculation, contrôle technique, dépôt, mariage, transport, dépôt-vente, gestion de flotte, rallye et expertise — Eau de Pétrole, Luxembourg.">
   <meta name="robots" content="noindex, nofollow">
-  <meta name="theme-color" content="#17130f">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap">
+  <meta name="theme-color" content="#152f4e">
   <link rel="stylesheet" href="assets/css/tokens.css">
   <link rel="stylesheet" href="assets/css/base.css">
   <link rel="stylesheet" href="assets/css/showroom.css">
   <link rel="stylesheet" href="assets/css/typography-update.css">
   <link rel="stylesheet" href="assets/css/services.css">
+  <script src="config.js"></script>
+<script src="lib/supabase.js"></script>
+<script src="core.js"></script>
   <script src="assets/js/core/util.js"></script>
-</head>
+<link rel="icon" href="assets/marque.svg">
+  <link rel="stylesheet" href="assets/css/maison.css">
+  <meta name="referrer" content="no-referrer">
+  </head>
 <body class="page-services">
   <a class="skip-link" href="#main" data-i18n="ui.skip"></a>
   <div data-demo-bar></div>
   <header class="site-head">
-    <a class="brand" href="index.html"><span class="brand__label"><span class="brand__name display">Eau de Pétrole</span><span class="brand__sub" data-i18n="brand.sub"></span></span></a>
+    <a class="brand" href="index.html"><img src="assets/marque.svg" alt="" width="44" height="44"><span class="brand__label"><span class="brand__name display">Eau de Pétrole</span><span class="brand__sub">Classic Cars &amp; More</span></span></a>
     <nav class="site-nav" id="site-nav" data-i18n-attr="aria-label:nav.label">
       <a href="index.html#collection" data-i18n="nav.collection"></a>
       <a href="index.html#recherche" data-i18n="nav.search"></a>
@@ -100,7 +104,7 @@
     <section class="services-end"><div class="wrap services-end__inner"><p data-i18n="services.footer"></p><a class="btn btn--primary" href="mailto:contact@eaudepetrole.com" data-i18n="services.cta"></a></div></section>
   </main>
   <footer class="site-foot"><div class="wrap"><div class="site-foot__grid">
-    <div><span class="brand__label"><span class="brand__name display">Eau de Pétrole</span><span class="brand__sub" data-i18n="brand.sub"></span></span></div>
+    <div><span class="brand__label"><span class="brand__name display">Eau de Pétrole</span><span class="brand__sub">Classic Cars &amp; More</span></span></div>
     <div><h2 data-i18n="foot.contact"></h2><ul><li><a href="mailto:contact@eaudepetrole.com">contact@eaudepetrole.com</a></li><li><a href="tel:+352661333330">+352 661 333 330</a></li></ul></div>
     <div><h2 data-i18n="foot.follow"></h2><ul><li><a href="https://www.instagram.com/eau.de.petrole/" target="_blank" rel="noopener">Instagram</a></li><li><a href="https://www.facebook.com/eaudepetrole/" target="_blank" rel="noopener">Facebook</a></li></ul></div>
   </div><div class="site-foot__credit"><span data-i18n="foot.legal"></span><span data-i18n="foot.credit"></span></div></div></footer>
@@ -108,9 +112,12 @@
   <script src="assets/js/core/i18n.js"></script>
   <script src="assets/js/core/match.js"></script>
   <script src="assets/js/core/media.js"></script>
+  <script src="cars.js"></script>
+<script src="photos.js"></script>
   <script src="data/demo-seed.js"></script>
+  <script src="sync.js"></script>
   <script src="assets/js/core/store.js"></script>
   <script src="assets/js/core/chrome.js"></script>
-  <script>EDP.i18n.init();EDP.store.init();EDP.chrome.demoBar('showroom');EDP.chrome.nav();</script>
+  <script src="service-init.js"></script>
 </body>
 </html>

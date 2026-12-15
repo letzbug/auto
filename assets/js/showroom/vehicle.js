@@ -3,12 +3,12 @@
    URL partageable : voiture.html?id=<slug>
    En production : /voitures/<slug>, rendue côté serveur pour Google.
    ========================================================================= */
-(function (EDP) {
+(async function (EDP) {
   'use strict';
   const U = EDP.util; const S = EDP.store; const F = EDP.forms; const t = (k, v) => EDP.i18n.t(k, v);
 
   EDP.i18n.init();
-  S.init();
+  try{await S.init()}catch(e){document.querySelector('main').innerHTML='<p class="wrap">Catalogue indisponible. Contactez le showroom au +352 661 333 330.</p>';return}
   EDP.chrome.demoBar('showroom');
   EDP.chrome.nav();
 

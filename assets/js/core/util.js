@@ -10,8 +10,8 @@ window.EDP = window.EDP || {};
 
   /* ---- Configuration centrale de la démo ---- */
   EDP.config = {
-    demo: true,                 // Toute la Phase A est une démonstration
-    storageKey: 'edp-demo-v1',  // Clé localStorage des données de démo
+    demo: DEMO,                 // Toute la Phase A est une démonstration
+    storageKey: 'edp-maison-demo-v5',  // Clé localStorage des données de démo
     newDays: 14,                // Durée du badge « Nouveau »
     minPhotos: 1,               // Minimum pour publier (démo). Recommandé : 5
     recommendedPhotos: 5,
@@ -35,7 +35,7 @@ window.EDP = window.EDP || {};
     { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
   ));
 
-  U.uid = (p = 'id') => `${p}_${Math.random().toString(36).slice(2, 8)}${Date.now().toString(36).slice(-5)}`;
+  U.uid = (p = 'id') => `${p}_${crypto.randomUUID().replaceAll("-","")}${Date.now().toString(36).slice(-5)}`;
   U.norm = (s) => String(s == null ? '' : s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
   U.slugify = (s) => U.norm(s).replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
   U.clamp = (v, a, b) => Math.min(b, Math.max(a, v));

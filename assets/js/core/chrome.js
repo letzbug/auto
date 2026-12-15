@@ -12,54 +12,11 @@ window.EDP = window.EDP || {};
   CH.demoBar = (page = 'showroom') => {
     const host = document.querySelector('[data-demo-bar]');
     if (!host) return;
-    const root = page === 'garage' ? '../' : '';
-    host.className = 'demo-bar';
-    host.innerHTML = `
-      <span class="demo-bar__label" data-i18n="demo.bar"></span>
-      <span class="demo-bar__variant">
-        <span data-i18n="demo.variant"></span>
-        <span class="seg" role="group" data-i18n-attr="aria-label:demo.variant">
-          <button type="button" data-variant-btn="stage">The Stage</button>
-          <button type="button" data-variant-btn="heritage">Heritage Garage</button>
-        </span>
-      </span>
-      <span class="demo-bar__spacer"></span>
-      ${page === 'garage'
-        ? `<a href="${root}index.html" target="edp-showroom" data-i18n="demo.toShowroom"></a>`
-        : `<a href="${root}garage/index.html" target="edp-garage" data-i18n="demo.toGarage"></a>`}
-      <button type="button" class="linkish" data-demo-reset data-i18n="demo.reset"></button>`;
-    const sync = () => U.$$('[data-variant-btn]', host).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.variantBtn === document.documentElement.dataset.variant)));
-    host.addEventListener('click', async (e) => {
-      const vb = e.target.closest('[data-variant-btn]');
-      if (vb) { EDP.variant.set(vb.dataset.variantBtn); sync(); }
-      if (e.target.closest('[data-demo-reset]')) {
-        U.modal({
-          title: t('demo.resetTitle'), body: `<p>${U.esc(t('demo.resetBody'))}</p>`,
-          actions: [
-            { label: t('ui.cancel') },
-            { label: t('demo.reset'), kind: 'primary', onClick: async (m) => { await EDP.store.reset(); m.close(); U.toast(t('demo.resetDone'), 'success'); } },
-          ],
-        });
-      }
-    });
-    sync();
-    EDP.i18n.apply(host);
-    if (!/^\[DÉMO\]/.test(document.title)) U.setTitle(document.title);
-
-    /* Pastille fixe : reste visible quand le bandeau a défilé hors de l'écran */
-    if (!document.querySelector('.demo-badge')) {
-      const badge = document.createElement('button');
-      badge.type = 'button'; badge.className = 'demo-badge'; badge.setAttribute('data-i18n', 'demo.badge');
-      badge.addEventListener('click', () => U.modal({
-        title: t('demo.badgeTitle'),
-        body: `<ul class="demo-facts">${['f1', 'f2', 'f3', 'f4', 'f5'].map((k) => `<li>${U.esc(t(`demo.fact.${k}`))}</li>`).join('')}</ul>`,
-        actions: [{ label: t('ui.close'), kind: 'primary' }],
-      }));
-      document.body.appendChild(badge);
-      EDP.i18n.apply(badge.parentElement);
-    }
+    if(!DEMO||page==='garage'){host.hidden=true;return}
+    host.className='demo-bar';
+    host.innerHTML=`<span data-i18n="edp.demo"></span><a href="garage/index.html">Central Garage</a>`;
+    EDP.i18n.apply(host);U.setTitle(document.title);
   };
-
   /* Scène photographique : photo de la halle (locale ou provisoire), étalonnage,
      lumière, sol réfléchissant, grain argentique et vignettage.
      Aucun élément dessiné : la photo porte l'atmosphère. */

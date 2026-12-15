@@ -15,6 +15,7 @@
       const mandates = S.mandates(); const visits = S.visits(); const alerts = S.alerts(); const outbox = S.outbox();
       const vehicles = S.vehicles(); const vName = (id) => { const v = vehicles.find((x) => x.id === id); return v ? G.name(v) : '—'; };
       const tabs = [['mandates', mandates.filter((m) => m.status !== 'closed').length], ['visits', visits.filter((v) => v.status === 'new').length], ['alerts', alerts.filter((a) => a.status === 'confirmed').length], ['outbox', outbox.length]];
+      if(!DEMO)tabs.splice(2);
       let body = '';
       if (tab === 'mandates') {
         const linkable = vehicles.filter((v) => ['published', 'reserved', 'draft'].includes(v.status));

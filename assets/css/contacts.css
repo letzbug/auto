@@ -1,0 +1,150 @@
+/* Central Garage · directory, phone shortcuts and private albums */
+.page-garage [hidden]{display:none!important}
+#customer-list{container:directory / inline-size}
+.directory-row{display:grid;grid-template-columns:minmax(0,1.06fr) minmax(194px,1fr) minmax(0,.98fr) auto 112px;align-items:center;gap:15px;padding:14px 21px;font-size:.9rem;line-height:1.45}
+.directory-row:hover{background:#f8fafb}
+.directory-row>*{min-width:0}
+.who,.where,.personal-lines{display:grid;gap:3px;justify-items:start;min-width:0}
+.who-link{font-size:.98rem;color:var(--ink);font-weight:690}
+.who>span,.where small{color:var(--text-faint);font-size:.82rem}
+.where small{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.rowaction{justify-self:end}
+.rowaction .local-link{display:inline-flex;gap:10px;align-items:center;min-height:38px;padding-inline:5px}
+.tel-group,.tel-link,.mail-link,.web-link,.electronic,.postal,.profile-tools,.album-tools,.photo-actions,.vehicle-photos,.bank-note{display:flex;align-items:center}
+.tel-group,.electronic,.profile-tools,.album-tools,.photo-actions,.vehicle-photos{flex-wrap:wrap;gap:4px 19px}
+.tel-link,.mail-link,.web-link,.postal{width:fit-content;max-width:100%;gap:7px;overflow-wrap:anywhere;line-height:1.35;font-weight:550;font-size:.865rem;color:#204e69}
+.tel-link bdi{font-variant-numeric:tabular-nums;min-width:0;direction:ltr}
+.tel-link .icon,.web-link .icon,.mail-link .icon,.postal .icon,.bank-note .icon{width:16px;height:16px;flex-shrink:0;color:#3a7162}
+.tel-link{min-height:27px}
+.tel-link:not(.plain):hover,.mail-link:hover,.web-link:hover,.who-link:hover{text-decoration:underline;text-underline-offset:3px;color:#23684e}
+.list-numbers{display:grid;gap:1px}
+.list-numbers .dial-label,.task-numbers .dial-label{display:none}
+.who .mail-link,.who .web-link{font-weight:500;font-size:.825rem}
+.who .icon{height:14px;width:14px}
+.box:has(>.taskline){container:task-list / inline-size}
+.task-numbers{margin-top:4px;gap:1px 17px}
+.task-numbers .tel-link{font-size:.82rem;min-height:24px;gap:5px}
+.task-numbers .icon{width:15px;height:15px}
+.taskline>div{min-width:0}
+@container task-list (max-width:495px){
+ .taskline{grid-template-columns:22px minmax(0,1fr);gap:7px 11px;align-items:start}
+ .task-check{margin-top:2px}
+ .taskdate{grid-column:2;display:flex;flex-wrap:wrap;gap:5px 10px;align-items:center;white-space:normal}
+ .task-numbers{gap:1px 14px}
+}
+.contact-card{background:white;border:1px solid var(--line);border-radius:4px;margin-bottom:20px;overflow-wrap:anywhere}
+.contact-row{display:flex;justify-content:space-between;align-items:flex-start;gap:14px 22px;flex-wrap:wrap;padding:17px 21px}
+.personal-lines{flex:auto;gap:9px}
+.profile-tools{gap:9px}
+.top-numbers{gap:7px 12px}
+.top-numbers .tel-link{padding:9px 13px;background:#edf5f1;color:#154e3c;font-size:.92rem;font-weight:640;min-height:42px;border-radius:4px}
+.dial-label{font-size:.77rem;font-weight:530}
+.electronic:empty{display:none}
+.electronic a,.postal{min-height:24px;font-size:.895rem}
+.postal{font-weight:470;color:#3d5065}
+.facts{display:flex;gap:12px 34px;flex-wrap:wrap;margin:0;padding:13px 21px;border-top:1px solid #e8ebee;background:#fbfcfc}
+.facts dt{color:#4b6173;font-size:.77rem;font-weight:520}
+.facts dd{font-weight:590;font-size:.865rem;margin:3px 0 0}
+.contact-editor{width:min(94vw,770px)}
+.contact-editor .sheetbody{padding-top:0;scroll-padding-top:64px}
+.customer-tabs{position:sticky;top:0;z-index:2;display:grid;grid-template-columns:1fr 1fr 1fr;background:#fff;border-bottom:1px solid var(--line)}
+.customer-tabs button{font:inherit;font-size:.91rem;font-weight:600;min-height:49px;padding:9px 3px;border:0;border-bottom:3px solid transparent;color:#4e6276;background:none}
+.customer-tabs button[aria-pressed=true]{color:#1e5747;border-color:#33725e;background:#f3f8f6}
+.customer-tabs button:hover{background:#edf4f1}
+.customer-pane,.customer-group{min-width:0;margin:0;padding:0;border:0}
+.customer-group legend,.album strong{padding:0;margin:0 0 12px;font-size:1rem;font-weight:680;letter-spacing:-.02em;color:var(--ink)}
+.customer-group+.customer-group,.customer-group+[data-invoice]{margin-top:22px}
+.contact-editor .formgrid{gap:13px 18px}
+.contact-editor form>footer button[value=account]{order:-1}
+.bank-note{gap:12px;color:#234c43;background:#edf5f1;font-size:.89rem;line-height:1.55;padding:14px 16px;margin-bottom:20px}
+.masked-bank{display:grid;gap:4px;color:#405366;font-size:.9rem}
+.masked-bank strong{letter-spacing:.055em;font-size:1.08rem;color:var(--ink)}
+.vehicle-photos{margin-block:14px 10px;gap:10px 12px}
+.photo-row{display:flex;gap:7px;max-width:100%;overflow-x:auto;position:relative;scrollbar-width:thin}
+.photo-row:empty,.album-stage:empty{display:none}
+.photo-mini{position:relative;flex:0 0 86px;aspect-ratio:1.48;border-radius:3px;overflow:hidden;padding:0;border:0;background:#e6edef}
+.photo-mini img{width:100%;height:100%;object-fit:cover}
+.photo-mini:hover:after,.photo-mini[aria-pressed=true]:after{content:"";position:absolute;inset:0;border:3px solid #37775c;box-shadow:inset 0 0 0 2px white}
+.photo-mini span{display:grid;place-items:center;position:absolute;inset:0;color:#fff;background:#142e4bb0;font-weight:680}
+.album-editor{width:min(94vw,820px)}
+.album{min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;border-top:1px solid var(--line);padding-top:14px}
+.album-editor .album{border:0;padding:0}
+.album strong,.album .meta{margin:0}
+.album-tools{gap:9px}
+.album .album-tools .btn{min-height:41px}
+.album-stage{display:grid;gap:9px;min-width:0}
+.photo-current{position:relative;display:grid;place-items:center;border-radius:3px;overflow:hidden;background:#0e233a}
+.photo-current img{height:min(40svh,400px);width:100%;object-fit:contain}
+.photo-current button{position:absolute;top:50%;transform:translateY(-50%);background:#102e47d9;display:grid;place-items:center;width:40px;height:46px;color:white;border:0}
+.photo-current button:hover{background:#0d243c}
+.photo-current [data-step="-1"]{left:0}
+.photo-current [data-step="1"]{right:0}
+.photo-actions{justify-content:space-between;gap:6px 12px}
+.photo-actions button{background:none;border:0;font:inherit;font-size:.84rem;font-weight:610;min-height:34px;padding:0;color:#265945}
+.photo-actions [data-remove]{color:#923e30}
+.album-progress{font-size:.86rem;color:#25614b}
+.album-progress:empty{display:none}
+.album-progress.invalid{color:#992e23}
+.album[aria-busy=true] button{opacity:.55;cursor:progress}
+@container directory (max-width:895px){
+ .directory-row{padding:13px 15px;grid-template-columns:minmax(0,1fr) minmax(165px,1fr) minmax(0,.92fr) auto;gap:4px 13px}
+ .who,.reach,.where{grid-row:1/3}
+ .directory-row>.flag,.rowaction{grid-column:4;justify-self:end}
+ .rowaction .local-link{min-height:30px}
+}
+@container directory (max-width:673px){
+ .directory-row{grid-template-columns:minmax(0,1fr) auto;gap:8px 10px}
+ .who,.reach,.where{grid-row:auto;grid-column:1}
+ .directory-row>.flag{grid-column:2;grid-row:1;align-self:start;margin-top:1px}
+ .reach{grid-column:1/-1;grid-row:2}
+ .list-numbers{display:flex;gap:2px 13px}
+ .list-numbers .tel-link{font-size:.84rem;min-height:33px;gap:5px}
+ .rowaction{grid-column:2;grid-row:3}
+ .where{gap:0}
+ .who .mail-link,.who .web-link{min-height:22px}
+}
+@media (pointer:coarse){
+ .tel-group .tel-link{min-height:38px}
+ .top-numbers .tel-link{min-height:44px}
+}
+@media(max-width:780px){
+ .contact-row,.facts{padding:14px}
+ .contact-editor .sheetbody{padding-top:0}
+ .top-numbers{gap:6px}
+ .top-numbers .tel-link{font-size:.87rem}
+ .customer-tabs button{font-size:.84rem}
+ .album-tools .btn{flex-grow:1}
+}
+@media(max-width:550px){
+ .customer-group .formgrid{gap:12px}
+ .contact-editor form>footer{display:grid;grid-template-columns:1fr auto;gap:7px;padding:10px}
+ .contact-editor form>footer .btn{white-space:normal;line-height:1.2;padding:8px;font-size:.8rem}
+ .album-editor .sheetbody{padding:14px}
+ .photo-mini{flex-basis:73px}
+ .vehicle-photos .photo-mini{flex-basis:calc((100% - 21px)/4);min-width:64px}
+ .vehicle-photos .photo-row{width:100%}
+ .facts{gap:10px 24px}
+ .top-numbers .tel-link{min-height:40px}
+ .album .album-tools .btn{font-size:.82rem}
+ .photo-current img{height:29svh}
+ .task-numbers,.list-numbers{row-gap:2px}
+}
+
+
+/* Keep the tabs and action bar anchored when toggling sections. */
+.sheet.contact-editor form{height:min(92dvh,870px)}
+.sheet.contact-editor .sheetbody{flex:1;scrollbar-gutter:stable}
+#hits .omni-result:has(.tel-group) .open-hit{padding-bottom:3px}
+#hits .omni-result .tel-group{padding:0 18px 10px;margin-top:1px}
+#hits .omni-result .tel-link{font-size:.84rem;justify-content:flex-start;padding:2px 0;gap:6px;border:none;color:#214f62}
+#hits .omni-result:hover,#hits .omni-result:hover a{background:#f1f7f5}
+#hits .omni-result .open-hit>div{min-width:0}
+#hits .omni-result .open-hit>b{flex:none;white-space:nowrap}
+@media(max-width:620px){
+ .tools:has(#filter){display:grid;grid-template-columns:minmax(0,1fr)}
+ .tools:has(#filter)>*{width:100%;min-width:0}
+}
+@media(max-height:460px){
+ .sheet.contact-editor form>header,.sheet.contact-editor form>footer{padding-block:5px}
+ .customer-tabs button{min-height:36px;padding:4px}
+}

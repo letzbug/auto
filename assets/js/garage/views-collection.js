@@ -67,7 +67,7 @@
         </div>
         <div class="bulkbar" data-bulk ${st.selected.size ? '' : 'hidden'}>
           <strong data-bulk-n>${U.esc(t('c.selected', { n: st.selected.size }))}</strong>
-          <button type="button" class="btn btn--small" data-bulk-do="reserved">${U.esc(t('c.act.reserve'))}</button>
+          <button type="button" class="btn btn--small btn--primary" data-screen>Exposition</button><button type="button" class="btn btn--small" data-bulk-do="reserved">${U.esc(t('c.act.reserve'))}</button>
           <button type="button" class="btn btn--small" data-bulk-do="sold">${U.esc(t('c.act.sold'))}</button>
           <button type="button" class="btn btn--small" data-bulk-do="archived">${U.esc(t('c.act.archive'))}</button>
           <button type="button" class="btn btn--small btn--quiet" data-bulk-clear>${U.esc(t('c.clearSel'))}</button>
@@ -95,6 +95,7 @@
       const allBox = U.$('[data-all]', host);
       if (allBox) allBox.addEventListener('change', () => { slice.forEach((v) => (allBox.checked ? st.selected.add(v.id) : st.selected.delete(v.id))); re(); });
       U.$('[data-bulk-clear]', host).addEventListener('click', () => { st.selected.clear(); re(); });
+      U.$('[data-screen]',host).onclick=()=>{EDP.expo.selection=[...st.selected];location.hash='#/display'};
       U.$$('[data-bulk-do]', host).forEach((b) => b.addEventListener('click', () => {
         const status = b.dataset.bulkDo; const ids = [...st.selected];
         U.modal({ title: t('c.bulkTitle'), body: `<p>${U.esc(t('c.bulkConfirm', { n: ids.length, s: t(`status.${status}`) }))}</p>`, actions: [{ label: t('ui.cancel') }, { label: t('c.bulkApply'), kind: 'primary', onClick: (m) => { const r = S.bulkStatus(ids, status); st.selected.clear(); m.close(); U.toast(t('c.bulkDone', { n: r.ok }), 'success'); re(); } }] });
@@ -135,17 +136,17 @@
               <div class="grid-2">
                 <div class="field"><label for="e-make">${U.esc(t('f.make'))} *</label><input class="input" id="e-make" name="make" list="e-makes" value="${U.esc(v.make)}" required><datalist id="e-makes">${S.knownMakes().map((m) => `<option value="${U.esc(m)}"></option>`).join('')}</datalist></div>
                 <div class="field"><label for="e-model">${U.esc(t('f.model'))} *</label><input class="input" id="e-model" name="model" value="${U.esc(v.model)}" required></div>
-                <div class="field"><label for="e-year">${U.esc(t('f.year'))} *</label><input class="input" id="e-year" name="year" type="number" inputmode="numeric" min="1886" max="2026" value="${U.esc(v.year || '')}"></div>
+                <div class="field"><label for="e-year">${U.esc(t('f.year'))} *</label><input class="input" id="e-year" name="year" type="number" inputmode="numeric" min="1886" max="2099" value="${U.esc(v.year || '')}"></div>
                 <div class="field"><label for="e-body">${U.esc(t('f.body'))} *</label><select class="select" id="e-body" name="body">${opt('', '—', v.body)}${M.BODIES.map((b) => opt(b, t(`body.${b}`), v.body)).join('')}</select></div>
                 <div class="field"><label for="e-cext">${U.esc(t('spec.colorExt'))}</label><input class="input" id="e-cext" name="colorExt" value="${U.esc(v.colorExt)}"></div>
                 <div class="field"><label for="e-hex">${U.esc(t('e.colorHex'))}</label><input class="input" id="e-hex" name="colorHex" type="color" value="${U.esc(v.colorHex || '#7b7468')}" style="padding:4px;height:44px"></div>
               </div></section>
 
-            <section class="panel step" id="step-photos"><div class="step__head"><h2>${U.esc(t('e.step.photos'))}</h2><span>${U.esc(t('e.photosRule', { min: EDP.config.minPhotos, rec: EDP.config.recommendedPhotos }))}</span></div>
+            <section class="panel step" id="step-photos"><button class="btn btn--small btn--primary" type="button" data-studio>Studio · Fond vert &amp; couleurs</button><div class="step__head"><h2>${U.esc(t('e.step.photos'))}</h2><span>${U.esc(t('e.photosRule', { min: EDP.config.minPhotos, rec: EDP.config.recommendedPhotos }))}</span></div>
               <label class="dropzone" data-drop><input type="file" accept="image/*" multiple hidden data-files><strong>${U.esc(t('e.drop'))}</strong><span class="faint">${U.esc(t('e.dropHint'))}</span></label>
               <div class="desk__actions" style="margin-top:12px">
                 <button type="button" class="btn" data-camera>${U.esc(t('e.camera'))}</button>
-                <button type="button" class="btn btn--quiet" data-demo-photo>${U.esc(t('e.demoPhoto'))}</button>
+                <button type="button" class="btn btn--quiet" data-demo-photo ${DEMO?'':'hidden'}>${U.esc(t('e.demoPhoto'))}</button>
                 <label class="check" title="${U.esc(t('e.bgRemovalHint'))}"><input type="checkbox" disabled> <span>${U.esc(t('e.bgRemoval'))}</span></label>
               </div>
               <div class="angles" data-angles></div>
@@ -189,6 +190,10 @@
               </div>
               <div class="internal"><p class="lock">${U.esc(t('e.internal'))}</p>
                 <div class="grid-2">
+                  <div class="field"><label for="e-country">Pays de la marque</label><input id="e-country" class="input" name="country" value="${U.esc(v.country||(v.make?EDP.expo.country(v):''))}"></div>
+                  <div class="field"><label for="e-fuel">Carburant</label><input id="e-fuel" class="input" name="fuel" value="${U.esc(v.fuel||'')}"></div>
+                  <div class="field"><label for="e-tagline">Accroche de l’écran</label><input id="e-tagline" class="input" name="tagline" value="${U.esc(v.tagline||'')}"></div>
+                  <div class="field"><label for="e-url">Annonce publique pour le QR (HTTPS)</label><input id="e-url" class="input" name="listing" type="url" value="${U.esc(v.listing||'')}"></div>
                   <div class="field"><label for="e-buy">${U.esc(t('e.purchase'))}</label><input class="input" id="e-buy" name="purchasePrice" type="number" inputmode="numeric" min="0" step="100" value="${U.esc(v.internal && v.internal.purchasePrice != null ? v.internal.purchasePrice : '')}"></div>
                   <div class="field"><label for="e-sup">${U.esc(t('e.supplier'))}</label><input class="input" id="e-sup" name="supplier" value="${U.esc(v.internal ? v.internal.supplier : '')}"></div>
                 </div>
@@ -210,7 +215,7 @@
         const num = (x) => (x === '' || x == null ? null : Number(x));
         const hist = U.$$('[data-hrow]', host).map((r) => ({ year: num(U.$('[name=h_year]', r).value), text: U.$('[name=h_text]', r).value.trim(), source: U.$('[name=h_src]', r).value })).filter((h) => h.text);
         return {
-          ...v, make: d.make, model: d.model, year: num(d.year), body: d.body, colorExt: d.colorExt, colorHex: d.colorHex,
+          ...v, country:d.country,fuel:d.fuel,tagline:d.tagline,listing:safeUrl(d.listing), make: d.make, model: d.model, year: num(d.year), body: d.body, colorExt: d.colorExt, colorHex: d.colorHex,
           engine: d.engine, power: d.power, transmission: d.transmission, gears: d.gears, mileageKm: num(d.mileageKm), colorInt: d.colorInt,
           condition: d.condition, restoration: d.restoration, highlights: d.highlights.split(',').map((s) => s.trim()).filter(Boolean),
           price: num(d.price), priceOnRequest: !!d.priceOnRequest, isNewManual: !!d.isNewManual,
@@ -254,8 +259,15 @@
           if (s === 'published') html += b('reserved', t('c.act.reserve')) + b('sold', t('c.act.sold'));
           if (s === 'reserved') html += b('publish', t('e.backOnline')) + b('sold', t('c.act.sold'));
           if (s === 'sold' || s === 'archived') html += b('publish', t('e.backOnline'));
+          if(s==='sold'){
+           const data=S.getCRM();
+           const owner=data.owned.find(r=>r.stockId===v.id&&!r.former&&r.kind==='Achat chez nous');
+           const customer=data.clients.find(c=>c.id===owner?.clientId);
+           if(customer)html+=`<a class="btn" href="#/clients/${customer.id}">${U.esc(customer.name)}</a>`;
+           html+=`<button class="btn btn--primary" type="button" data-do="sale:${v.id}">${customer?'Modifier la vente':'Associer un acheteur'}</button>`;
+          }
           if (s !== 'archived') html += b('archived', t('c.act.archive'), 'quiet');
-          html += `<a class="btn btn--quiet" href="${G.showroomUrl(v, s === 'archived')}" target="edp-showroom">${U.esc(t('e.viewOnline'))}</a>`;
+          if(s!=='archived')html += `<a class="btn btn--quiet" href="${G.showroomUrl(v, false)}" target="edp-showroom">${U.esc(t('e.viewOnline'))}</a>`;
         }
         U.$('[data-actions]', host).innerHTML = html;
       };
@@ -274,6 +286,9 @@
         U.$('[data-angles]', host).innerHTML = `<span class="faint">${U.esc(t('e.anglesHint'))}</span> ${ANGLES.map((a) => `<span class="tag ${have.has(a) ? 'is-ok' : ''}">${have.has(a) ? '✓ ' : ''}${U.esc(t(`angle.${a}`))}</span>`).join('')}`;
         refreshAside();
       };
+      U.$('[data-studio]',host).onclick=()=>EDP.studio.open(async photo=>{
+        v.photos.unshift({...photo,angle:'front34'});G.dirty=true;renderPhotos();refreshAside()
+      });
       const nextAngle = () => ANGLES.find((a) => !v.photos.some((p) => p.angle === a)) || 'detail';
       const addFiles = async (files) => {
         const list = [...files]; if (!list.length) return;
@@ -385,11 +400,11 @@
         refreshAside(); renderActions();
         return v;
       };
-      U.$('[data-actions]', host).addEventListener('click', (e) => {
+      U.$('[data-actions]', host).addEventListener('click', async (e) => {
         const b = e.target.closest('[data-act]'); if (!b) return;
         const act = b.dataset.act;
-        if (act === 'save') { if (save()) U.toast(t(v.status === 'draft' ? 'e.savedDraft' : 'e.savedLive'), 'success'); }
-        if (act === 'preview') { if (save()) window.open(G.showroomUrl(v, true), 'edp-preview'); }
+        if (act === 'save') { if (save() && await S.flush().then(()=>true,()=>false)) U.toast(t(v.status === 'draft' ? 'e.savedDraft' : 'e.savedLive'), 'success'); }
+        if (act === 'preview') { if(save()){if(!DEMO&&v.status==='draft'){EDP.expo.preview([v]);return}await S.flush();window.open(G.showroomUrl(v, true),'edp-preview','noopener')} }
         if (act === 'delete') {
           U.modal({ title: t('e.deleteDraft'), body: `<p>${U.esc(t('e.deleteConfirm'))}</p>`, actions: [{ label: t('ui.cancel') }, { label: t('ui.delete'), kind: 'primary', onClick: (m) => { S.deleteVehicle(v.id); G.dirty = false; m.close(); location.hash = '#/collection'; } }] });
         }
@@ -397,11 +412,11 @@
           const saved = save(); if (!saved) return;
           const r = S.publish(v.id);
           if (!r.ok) { showMissing(r.missing); return; }
-          v = r.vehicle; G.dirty = false; publishMoment(v, r);
+          await S.flush();v = r.vehicle; G.dirty = false; publishMoment(v, r);
         }
         if (['reserved', 'sold', 'archived'].includes(act)) {
           if (!save()) return;
-          S.setStatus(v.id, act); U.toast(t('e.statusDone', { s: t(`status.${act}`) }), 'success'); G.route();
+          S.setStatus(v.id, act); await S.flush(); U.toast(t('e.statusDone', { s: t(`status.${act}`) }), 'success'); G.route();
         }
       });
 
@@ -412,7 +427,7 @@
         body.innerHTML = `<div class="publish-moment__frame${ph && ph.cutout ? ' is-cutout' : ''}"><img alt="" ${M.imgAttrs(ph, car)}></div>
           <h3>${U.esc(r.first ? t('e.pub.title', { car: G.name(car) }) : t('e.pub.back', { car: G.name(car) }))}</h3>
           <p class="muted">${U.esc(t(real ? 'e.pub.where' : 'e.pub.whereNoPhoto'))}</p>
-          ${r.first ? `<p><strong>${U.esc(t('e.pub.notified', { n: r.notified.length }))}</strong></p>
+          ${!DEMO?'<p class="faint">Aucun e-mail automatique.</p>':r.first ? `<p><strong>${U.esc(t('e.pub.notified', { n: r.notified.length }))}</strong></p>
             ${r.notified.length ? `<p class="faint">${r.notified.slice(0, 6).map((m2) => U.esc(U.maskEmail(m2))).join(', ')}${r.notified.length > 6 ? '…' : ''}</p>` : ''}
             <p class="notice"><span>${U.esc(t('e.pub.sim'))}</span></p>` : `<p class="faint">${U.esc(t('e.noRenotify'))}</p>`}`;
         M.hydrate(body);

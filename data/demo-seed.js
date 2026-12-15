@@ -161,6 +161,16 @@ window.EDP = window.EDP || {};
       });
     });
 
+    const setPhotos = refs => refs.map((src,i)=>({src,thumb:src,angle:['side','front34','front'][i]||'detail'}));
+    vehicles[0].photos=setPhotos(['stock-9']);vehicles[1].photos=setPhotos(['stock-10']);
+    const realTemplate=vehicles[2];
+    vehicles.push({...JSON.parse(JSON.stringify(realTemplate)),id:'v_opel',slug:'opel-kapitan',make:'Opel',model:'Kapitän',body:'berline',photos:setPhotos(['stock-11']),listing:'https://www.eaudepetrole.com/elements/opel-kapit%C3%A4n'});
+    window.CARS.forEach((c,i)=>{
+      const v=i? JSON.parse(JSON.stringify(realTemplate)):realTemplate;
+      const [make,...rest]=c.name.split(' ');
+      Object.assign(v,{id:i?c.id:v.id,slug:i?c.id:v.slug,make,model:rest.join(' '),source:'display',year:+c.year,price:+c.price.replace(/\D/g,''),priceOnRequest:false,mileageKm:+c.km.replace(/\D/g,''),body:['compacte','coupe','berline'][i],power:c.power,engine:c.engine,transmission:'manual',colorExt:c.color,colorInt:c.interior,fuel:c.fuel,listing:c.url,country:c.country,tagline:c.subtitle,photos:setPhotos(c.images),internal:{purchasePrice:null,supplier:'',notes:'Exemple fourni dans la sélection TV.'},firstPublishedAt:iso(now-(19+i)*DAY)});
+      if(i)vehicles.push(v)
+    });
     DEMO.forEach((row, i) => {
       const [make, model, year, body, colorHex, colorExt, price, status, km, trans] = row;
       const fresh = (model === '911 SC 3.0' || model === 'Merak SS' || model === 'Giulia Sprint GT Veloce');

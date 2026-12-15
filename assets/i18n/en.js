@@ -142,3 +142,5 @@ EDP.i18nDicts.en = {
   'tt.arrivedCatalog': 'New car in the catalogue: {car}. It joins the turntable with its first photo.',
   'car.specs': 'Specifications',
 };
+
+Object.assign(EDP.i18nDicts.en,{"edp.next": "Your next classic?", "edp.sale": "Sales", "edp.off": "Off market", "edp.demo": "Demo · Sample data"});

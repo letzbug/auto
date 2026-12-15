@@ -2,7 +2,7 @@
    EAU DE PÉTROLE — Central Garage : coque de l'application
    Routes : #/cockpit  #/radar  #/collection  #/collection/new
             #/collection/<id>  #/demandes  #/evenements  #/partenaires  #/journal
-   ⚠ Démo sans authentification. En production : Supabase Auth + MFA,
+   ⚠ Démo sans authentification. En production : Supabase Auth,
      contrôles côté serveur (RLS), aucune clé dans le code public.
    ========================================================================= */
 window.EDP = window.EDP || {};
@@ -69,41 +69,27 @@ window.EDP = window.EDP || {};
 
   /* ---------- Routeur ---------- */
   G.route = () => {
-    const parts = (location.hash.replace(/^#\/?/, '').split('?')[0] || 'cockpit').split('/');
+    const rawPath=location.hash.replace(/^#\/?/, '')||'cockpit';
+    const parts = rawPath.split('?')[0].split('/');
+    if(parts[0]==='collection'&&parts[1]==='new'&&rawPath.includes('?'))parts[1]+='?'+rawPath.slice(rawPath.indexOf('?')+1);
     let name = parts[0]; const params = parts.slice(1);
     if (name === 'collection' && params[0]) name = 'editor';
-    if (!G.views[name]) name = 'cockpit';
-    if (G.dirty && G.current === 'editor' && name !== 'editor' && !window.confirm(t('g.leaveUnsaved'))) { history.back(); return; }
-    G.dirty = false; G.current = name;
+    if (!Object.hasOwn(G.views,name)) name = 'cockpit';
+    if (G.dirty && G.current === 'editor' && (name !== 'editor'||G.lastPath!==rawPath) && !window.confirm(t('g.leaveUnsaved'))) { history.back(); return; }
+    G.dirty = false; G.current = name; G.lastPath=rawPath;
+    const jump=document.getElementById('quick-section');if(jump)jump.value=name==='editor'?'collection':name;
     U.$$('[data-route]').forEach((a) => a.setAttribute('aria-current', a.dataset.route === (name === 'editor' ? 'collection' : name) ? 'page' : 'false'));
     const host = U.$('[data-view]');
     host.innerHTML = '';
     G.views[name].render(host, params);
     EDP.i18n.apply(host);
     EDP.media.hydrate(host);
-    U.setTitle(`${t(`g.title.${name}`)} — Central Garage`);
+    U.setTitle(`${G.labels?.[name]||t(`g.title.${name}`)} — Central Garage`);
     host.focus({ preventScroll: true });
     window.scrollTo(0, 0);
     G.badges();
   };
   G.rerender = () => { if (!G.dirty) G.route(); else G.badges(); };
-
-  /* ---------- Démarrage ---------- */
-  G.start = () => {
-    EDP.i18n.init();
-    S.init();
-    EDP.chrome.demoBar('garage');
-    const gate = U.$('[data-gate]'); const app = U.$('[data-app]');
-    EDP.chrome.scene(U.$('[data-gate-scene]'), { slot: 'garage', root: '../', creditEl: U.$('[data-gate-credit]') });
-    const open = () => { gate.hidden = true; app.hidden = false; G.route(); };
-    let entered = false; try { entered = sessionStorage.getItem('edp-gate') === '1'; } catch (e) { entered = false; }
-    if (entered) open();
-    U.$('[data-gate-enter]').addEventListener('click', () => { try { sessionStorage.setItem('edp-gate', '1'); } catch (e) { /* ignore */ } open(); });
-    window.addEventListener('hashchange', () => { if (!app.hidden) G.route(); });
-    document.addEventListener('edp:lang', () => { if (!app.hidden) G.rerender(); });
-    S.on(({ remote, reason }) => { if (!app.hidden && (remote || reason === 'reset')) G.rerender(); });
-    window.addEventListener('beforeunload', (e) => { if (G.dirty) { e.preventDefault(); e.returnValue = ''; } });
-  };
 
   EDP.garage = G;
 })(window.EDP);

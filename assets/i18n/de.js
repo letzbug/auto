@@ -143,3 +143,5 @@ EDP.i18nDicts.de = {
   'tt.arrivedCatalog': 'Neues Fahrzeug im Katalog: {car}. Es kommt mit dem ersten Foto auf die Drehscheibe.',
   'car.specs': 'Technische Daten',
 };
+
+Object.assign(EDP.i18nDicts.de,{"edp.next": "Ihr nächster Klassiker?", "edp.sale": "Verkauf", "edp.off": "Off-Market", "edp.demo": "Demo · Fiktive Daten"});

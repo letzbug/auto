@@ -664,3 +664,5 @@ EDP.i18nDicts.fr = {
   'e.pub.whereNoPhoto': 'Elle apparaît dans la recherche et le catalogue. Le plateau ne présente que des voitures photographiées : ajoutez une vraie photo pour l’y voir.',
   'e.cutoutDetected': 'Image détourée reconnue : la voiture sera posée dans la halle avec ombre et reflet.',
 };
+
+Object.assign(EDP.i18nDicts.fr,{"edp.next": "Votre prochaine ?", "edp.sale": "Vente", "edp.off": "Hors marché", "edp.demo": "Démonstration · Données fictives"});

@@ -55,7 +55,7 @@ window.EDP = window.EDP || {};
     <div class="field"><label for="f-email">${U.esc(t('form.email'))}</label><input class="input" id="f-email" name="email" type="email" autocomplete="email" required></div>`;
 
   const consent = (key) => `<label class="check"><input type="checkbox" name="consent" required> <span>${U.esc(t(key))}</span></label>`;
-  const demoNote = (key = 'form.demoNoMail') => `<p class="notice" style="margin-top:16px"><span>${U.esc(t(key))}</span></p>`;
+  const demoNote = (key = 'form.demoNoMail') => !DEMO?'':`<p class="notice" style="margin-top:16px"><span>${U.esc(t(key))}</span></p>`;
 
   /* Contrôles communs : nom, e-mail, consentement */
   function check(form, { name = true } = {}) {
@@ -72,6 +72,7 @@ window.EDP = window.EDP || {};
 
   /* ---------- Prévenez-moi ---------- */
   F.openNotify = (criteria = {}) => {
+    if(!DEMO){location.href='mailto:contact@eaudepetrole.com?subject='+encodeURIComponent(t('notify.title'))+'&body='+encodeURIComponent(F.criteriaText(criteria));return}
     const form = document.createElement('form'); form.noValidate = true; form.className = 'modal-form';
     form.innerHTML = `<p class="muted">${U.esc(t('notify.intro'))}</p>
       <label class="check" style="margin-bottom:16px"><input type="checkbox" name="all" ${criteria.all ? 'checked' : ''}> <span>${U.esc(t('notify.allLabel'))}</span></label>
@@ -81,7 +82,7 @@ window.EDP = window.EDP || {};
     const allBox = form.querySelector('[name=all]');
     const syncAll = () => { crit.hidden = allBox.checked; };
     allBox.addEventListener('change', syncAll); syncAll();
-    const submit = (m) => {
+    const submit = async (m) => {
       const d = check(form, { name: false }); if (!d) return;
       const c = d.all ? { all: true } : { make: d.make, model: d.model, yearFrom: +d.yearFrom || null, yearTo: +d.yearTo || null, priceMax: +d.priceMax || null };
       if (!c.all && !c.make) { U.fieldError(form.querySelector('[name=make]'), t('notify.errMake')); form.querySelector('[name=make]').focus(); return; }
@@ -114,12 +115,18 @@ window.EDP = window.EDP || {};
     form.innerHTML = `<p class="muted">${U.esc(t('mandate.intro'))}</p>${criteriaFields(criteria)}${contactFields(true)}
       <div class="field"><label for="f-msg">${U.esc(t('form.message'))}</label><textarea class="textarea" id="f-msg" name="message" data-i18n-attr="placeholder:mandate.msgPh">${U.esc(criteria.message || '')}</textarea></div>
       ${consent('form.consentMandate')}${demoNote('form.demoStored')}`;
-    const submit = (m) => {
+    const submit = async (m) => {
       const d = check(form); if (!d) return;
       if (!d.make) { U.fieldError(form.querySelector('[name=make]'), t('notify.errMake')); form.querySelector('[name=make]').focus(); return; }
-      S.addMandate({ name: d.name, email: d.email, phone: d.phone, make: d.make, model: d.model, yearFrom: +d.yearFrom || null, yearTo: +d.yearTo || null, budget: +d.priceMax || null, message: d.message, body: criteria.body || '' });
+      const rec={ name: d.name, email: d.email, phone: d.phone, make: d.make, model: d.model, yearFrom: +d.yearFrom || null, yearTo: +d.yearTo || null, budget: +d.priceMax || null, message: d.message, body: criteria.body || '' };
+      if(DEMO)S.addMandate(rec);
+      else {
+        if(form.dataset.sending)return;
+        form.dataset.sending='1';const ok=await EDP.cloud.ask("mandates",rec);
+        delete form.dataset.sending;if(!ok)return;
+      }
       m.close();
-      U.modal({ title: t('mandate.thanksTitle'), body: `<p>${U.esc(t('mandate.thanks'))}</p><p class="faint">${U.esc(t('form.demoStored'))}</p>`, actions: [{ label: t('ui.close'), kind: 'primary' }] });
+      U.modal({ title: t('mandate.thanksTitle'), body: `<p>${U.esc(t('mandate.thanks'))}</p><p class="faint">${DEMO?U.esc(t('form.demoStored')):''}</p>`, actions: [{ label: t('ui.close'), kind: 'primary' }] });
     };
     form.addEventListener('submit', (e) => { e.preventDefault(); submit(m); });
     const m = U.modal({ title: t('mandate.title'), body: form, actions: [{ label: t('ui.cancel') }, { label: t('mandate.submit'), kind: 'primary', onClick: submit }] });
@@ -134,9 +141,15 @@ window.EDP = window.EDP || {};
         <option value="tuesday">${U.esc(t('visit.tuesday'))}</option><option value="thursday">${U.esc(t('visit.thursday'))}</option><option value="appointment">${U.esc(t('visit.appointment'))}</option></select></div>
       <div class="field"><label for="f-msg2">${U.esc(t('form.message'))}</label><textarea class="textarea" id="f-msg2" name="message"></textarea></div>
       ${consent('form.consentVisit')}${demoNote('form.demoStored')}`;
-    const submit = (m) => {
+    const submit = async (m) => {
       const d = check(form); if (!d) return;
-      S.addVisit({ vehicleId: v.id, name: d.name, email: d.email, phone: d.phone, preferred: d.preferred, message: d.message });
+      const rec={ vehicleId: v.id, name: d.name, email: d.email, phone: d.phone, preferred: d.preferred, message: d.message };
+      if(DEMO)S.addVisit(rec);
+      else {
+        if(form.dataset.sending)return;
+        form.dataset.sending='1';const ok=await EDP.cloud.ask("visits",rec);
+        delete form.dataset.sending;if(!ok)return;
+      }
       m.close(); U.toast(t('visit.sent'), 'success');
     };
     form.addEventListener('submit', (e) => { e.preventDefault(); submit(m); });

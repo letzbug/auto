@@ -3,7 +3,7 @@
    ---------------------------------------------------------------------------
    Les fonctions ci-dessous imitent l'API de la future version Supabase :
    - lectures « public* » : uniquement des véhicules visibles, sans données internes
-   - écritures « Garage » : réservées en production à Luca (Auth + MFA + RLS)
+   - écritures « Garage » : réservées en production à Luca (Auth + RLS)
    En démo, tout est stocké dans le navigateur (localStorage + IndexedDB).
    Un véhicule publié dans le Garage apparaît dans un autre onglet du Showroom
    grâce à BroadcastChannel.
@@ -16,20 +16,21 @@ window.EDP = window.EDP || {};
   const KEY = C.storageKey; const AKEY = `${KEY}-analytics`;
   let state = null; let analytics = null;
   const listeners = new Set();
-  const chan = ('BroadcastChannel' in window) ? new BroadcastChannel('edp-demo') : null;
+  const chan = DEMO && ('BroadcastChannel' in window) ? new BroadcastChannel('edp-maison-v5') : null;
   const nowIso = () => new Date().toISOString();
   const clone = (o) => JSON.parse(JSON.stringify(o));
 
   function load() {
     try {
       const raw = localStorage.getItem(KEY); const a = localStorage.getItem(AKEY);
-      if (raw && a) { state = JSON.parse(raw); analytics = JSON.parse(a); return true; }
+      if (raw) { state = JSON.parse(raw); try{analytics=a?JSON.parse(a):[]}catch{analytics=[]} return true; }
     } catch (e) { /* données corrompues : on réinitialise */ }
     return false;
   }
   function persist(which = 'state') {
+    if(!DEMO){EDP.cloud.save(state);return true}
     try {
-      localStorage.setItem(KEY, JSON.stringify(state));
+      if(which!=='analytics')localStorage.setItem(KEY, JSON.stringify(state));
       if (which === 'all' || which === 'analytics') localStorage.setItem(AKEY, JSON.stringify(analytics));
       return true;
     } catch (e) {
@@ -42,24 +43,81 @@ window.EDP = window.EDP || {};
     if (chan) chan.postMessage({ reason, detail });
   }
   if (chan) chan.onmessage = (e) => { load(); listeners.forEach((fn) => fn({ ...e.data, remote: true })); };
-  else window.addEventListener('storage', (e) => { if (e.key === KEY) { load(); listeners.forEach((fn) => fn({ reason: 'sync', detail: {}, remote: true })); } });
+  else if(DEMO)window.addEventListener('storage', (e) => { if (e.key === KEY) { load(); listeners.forEach((fn) => fn({ reason: 'sync', detail: {}, remote: true })); } });
 
   function seed() {
+    if(!DEMO)throw Error("Demo disabled");
     const s = EDP.seed.build(Date.now());
     analytics = s.analytics; delete s.analytics; state = s;
     persist('all');
   }
   function log(action, target, detail) {
-    state.audit.unshift({ ts: nowIso(), action, target, detail, user: 'démo' });
+    state.audit.unshift({ ts: nowIso(), action, target, detail, id:uid(),user: DEMO?'démo':'Garage' });
     state.audit = state.audit.slice(0, 400);
   }
 
   const S = {};
-  S.init = () => { if (!load()) seed(); return S; };
+  S.init = async (staff=false) => {
+    if(DEMO){
+      if(!load())seed();
+      if(staff && !state.clients) {Object.assign(state,EDP.crm.seed());persist();emit('initial')}
+      if(staff && EDP.directory.upgrade(state)){persist();emit('initial')}
+    } else {
+      state=await EDP.cloud.read(staff);analytics=[];
+      if(!state)throw Error('Chargement interrompu.');
+      let loading=false;
+      const poll=async()=>{
+        if(document.hidden||loading||EDP.cloud.busy||EDP.cloud.broken||EDP.garage?.dirty||document.querySelector('dialog[open]')||document.activeElement?.matches('input,textarea,select')||['editor','studio','display'].includes(EDP.garage?.current))return;
+        loading=true;
+        try{
+         const next=await EDP.cloud.read(staff);
+         if(next&&JSON.stringify(state)!==JSON.stringify(next)){
+            state=next;listeners.forEach(f=>f({remote:true,reason:'sync',detail:{}}))
+         }
+        }catch(e){if(staff){const el=document.querySelector('#sync');if(el)el.textContent='Hors ligne · actualiser'}}
+        finally{loading=false}
+      };
+      window.addEventListener('focus',poll);setInterval(poll,45000)
+    }
+    return S;
+  };
+  S.refresh=async()=>{const next=await EDP.cloud.read(true);if(!next)throw Error("Finissez la modification avant actualisation.");state=next};
+  S.flush=()=>DEMO?Promise.resolve():EDP.cloud.flush();
+  const editable=['clients','owned','activity','tasks','orders','lists','findings'];
+  S.getCRM=()=>Object.fromEntries(editable.map(k=>[k,clone(state[k]||[])]));
+  S.changeMany=async changes=>{
+    if(!DEMO&&!EDP.cloud.staff)throw Error('Accès refusé.');
+    const prev=clone(state),rows=[];
+    try{
+    for(const [kind,item,remove=false] of changes){
+    if(!editable.includes(kind))throw Error('Type de fiche inconnu.');
+    state[kind] ||= [];
+    const row={...item,id:item.id||U.uid('crm'),modified:nowIso()};
+    const i=state[kind].findIndex(x=>x.id===row.id);
+    if(remove){
+     if(i<0)throw Error('Élément introuvable.');
+     state[kind].splice(i,1);
+     if(kind==='orders')state.findings=state.findings.filter(x=>x.orderId!==row.id)
+    }else if(i===-1)state[kind].unshift(row);else state[kind][i]=row;
+    if(kind==='clients'){
+      const email=x=>String(x||'').trim().toLowerCase();
+      const addresses=[...EDP.directory.emailList(row),...EDP.directory.emailList(prev.clients.find(c=>c.id===row.id)||{})];
+      for(const r of [...state.mandates,...state.visits])if(r.clientId==null && addresses.includes(email(r.email)))r.clientId=row.id;
+    }
+    rows.push(row);
+    log(kind+'.'+(remove?'delete':i===-1?'create':'update'),row.id,'');
+    }
+    if(!persist())throw Error('Sauvegarde impossible.');
+    await S.flush()
+    }catch(e){state=prev;throw e}
+    emit('crm');return clone(rows);
+  };
+  S.change=async(kind,item,remove=false)=>(await S.changeMany([[kind,item,remove]]))[0];
   S.on = (fn) => { listeners.add(fn); return () => listeners.delete(fn); };
   S.reset = async () => {
+    if(!DEMO)return;
     if (EDP.media) await EDP.media.clearAll();
-    seed(); log('reset', 'demo', 'Démo réinitialisée'); persist();
+    EDP.accounts?.reset();seed(); Object.assign(state,EDP.crm.seed()); log('reset', 'demo', 'Démo réinitialisée'); persist();
     emit('reset');
   };
 
@@ -88,7 +146,7 @@ window.EDP = window.EDP || {};
   S.publicVehicle = (slug, { preview = false } = {}) => {
     const v = state.vehicles.find((x) => x.slug === slug || x.id === slug);
     if (!v) return null;
-    if (!visible(v) && !preview) return null;
+    if (!visible(v) && !(DEMO&&preview)) return null;
     return toPublic(v);
   };
   S.publicMakes = () => [...new Set(state.vehicles.filter(visible).map((v) => v.make))].sort((a, b) => a.localeCompare(b));
@@ -103,6 +161,7 @@ window.EDP = window.EDP || {};
   };
 
   S.track = (type, payload = {}) => {
+    if(!DEMO)return;
     analytics.push({ type, ts: nowIso(), sid: U.sessionId(), ...payload });
     if (analytics.length > 20000) analytics = analytics.slice(-20000);
     persist('analytics');
@@ -124,6 +183,7 @@ window.EDP = window.EDP || {};
   };
   /* Double opt-in : l'alerte reste « pending » jusqu'à la confirmation par e-mail */
   S.addAlert = ({ email, criteria }) => {
+    if(!DEMO)throw Error("Demo only");
     const rec = { id: U.uid('a'), createdAt: nowIso(), email, criteria, status: 'pending', token: U.uid('tok'), consentAt: nowIso(), consentVersion: 'demo-1', confirmedAt: null, lastNotifiedAt: null };
     state.alerts.unshift(rec);
     state.outbox.unshift({ id: U.uid('o'), createdAt: nowIso(), kind: 'confirm', to: email, alertId: rec.id, vehicleId: null, dedupKey: `confirm:${rec.id}`, status: 'simulated' });
@@ -190,7 +250,7 @@ window.EDP = window.EDP || {};
     let v = existing;
     if (v) Object.assign(v, candidate); else { v = candidate; state.vehicles.push(v); }
     log(isNewRecord ? 'vehicle.create' : 'vehicle.update', v.id, `${v.make} ${v.model}`.trim());
-    persist(); emit('vehicle', { id: v.id, slug: v.slug });
+    if(!persist()){load();return {ok:false,missing:[],vehicle:clone(v)}} emit('vehicle', { id: v.id, slug: v.slug });
     return { ok: true, vehicle: clone(v) };
   };
 
@@ -209,7 +269,7 @@ window.EDP = window.EDP || {};
     v.status = 'published'; v.publishedAt = nowIso(); if (first) v.firstPublishedAt = v.publishedAt;
     v.slug = v.slug || uniqueSlug(v);
     let notified = [];
-    if (!v.notifiedAt) {
+    if (DEMO && !v.notifiedAt) {
       notified = state.alerts.filter((a) => a.status === 'confirmed' && MT.matches(v, a.criteria).ok).reduce((acc, a) => {
         const dedupKey = `${a.id}:${v.id}`;
         if (state.outbox.some((o) => o.dedupKey === dedupKey)) return acc;
@@ -219,7 +279,7 @@ window.EDP = window.EDP || {};
       v.notifiedAt = nowIso();
     }
     log('vehicle.publish', v.id, `${v.make} ${v.model} — ${notified.length} notification(s) simulée(s)`);
-    persist(); emit('published', { id: v.id, slug: v.slug, first });
+    if(!persist()){load();return {ok:false,missing:[]}} emit('published', { id: v.id, slug: v.slug, first });
     return { ok: true, first, notified, vehicle: clone(v) };
   };
 

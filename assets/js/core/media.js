@@ -11,7 +11,7 @@ window.EDP = window.EDP || {};
   'use strict';
   const U = EDP.util;
   const M = {};
-  const DB = 'edp-demo-media';
+  const DB = 'edp-maison-media-v5';
   const STORE = 'blobs';
   const urlCache = new Map();
 
@@ -37,7 +37,7 @@ window.EDP = window.EDP || {};
       t.onerror = () => rej(t.error);
     }));
   }
-  M.put = async (blob) => { const id = U.uid('m'); await tx('readwrite', (s) => s.put(blob, id)); return `idb:${id}`; };
+  M.put = async (blob) => { if(!DEMO)return EDP.cloud.upload(blob); const id = U.uid('m'); await tx('readwrite', (s) => s.put(blob, id)); return `idb:${id}`; };
   M.get = (ref) => tx('readonly', (s) => s.get(ref.slice(4)));
   M.remove = (ref) => (ref && ref.startsWith('idb:') ? tx('readwrite', (s) => s.delete(ref.slice(4))) : Promise.resolve());
   M.clearAll = () => tx('readwrite', (s) => s.clear()).catch(() => null);
@@ -45,7 +45,9 @@ window.EDP = window.EDP || {};
   /* Résout une référence (idb:…, data:, https:) en URL utilisable */
   M.url = async (ref) => {
     if (!ref) return null;
-    if (!ref.startsWith('idb:')) return ref;
+    if (window.STOCK && Object.hasOwn(STOCK,ref)) return STOCK[ref];
+    if(ref.startsWith('sbm:'))return EDP.cloud.url(ref);
+    if (!ref.startsWith('idb:')) return (/^(?:data:(?:image|audio)\/|blob:|https:\/\/static\.wixstatic\.com\/)/.test(ref)?ref:null);
     if (urlCache.has(ref)) return urlCache.get(ref);
     try {
       const blob = await M.get(ref);
@@ -71,12 +73,12 @@ window.EDP = window.EDP || {};
     const e = (s) => String(s || '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     const model = String(v.model || '').length > 22 ? `${String(v.model).slice(0, 21)}…` : v.model;
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400"><defs>
-<radialGradient id="g" cx=".5" cy=".42" r=".75"><stop offset="0" stop-color="#2b241d"/><stop offset=".7" stop-color="#16120e"/><stop offset="1" stop-color="#0d0b09"/></radialGradient></defs>
+<radialGradient id="g" cx=".5" cy=".42" r=".75"><stop offset="0" stop-color="#1b3d60"/><stop offset=".7" stop-color="#162f4c"/><stop offset="1" stop-color="#0d2542"/></radialGradient></defs>
 <rect width="600" height="400" fill="url(#g)"/>
-<line x1="250" y1="140" x2="350" y2="140" stroke="#c29a57" stroke-opacity=".6"/>
+<line x1="250" y1="140" x2="350" y2="140" stroke="#90bfaa" stroke-opacity=".6"/>
 <text x="300" y="186" text-anchor="middle" font-family="Georgia, Times New Roman, serif" font-size="20" fill="#b6aa94">${e(v.make)}</text>
 <text x="300" y="232" text-anchor="middle" font-family="Georgia, Times New Roman, serif" font-size="34" fill="#ece4d2">${e(model)}</text>
-<text x="300" y="286" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" letter-spacing="1" fill="#8a7f6c">Photographie à venir</text></svg>`;
+<text x="300" y="286" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" letter-spacing="1" fill="#c7d7e4">Photographie à venir</text></svg>`;
     const uri = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg).replace(/'/g, '%27')}`;
     plateCache.set(key, uri); return uri;
   };
@@ -89,8 +91,9 @@ window.EDP = window.EDP || {};
     const fb = M.plate(vehicle).replace(/'/g, '%27');
     if (!photo) return `src="${fb}"`;
     const src = size === 'thumb' ? (photo.thumb || photo.src) : photo.src;
-    if (src.startsWith('idb:')) return `src="${fb}" data-media="${U.esc(src)}" data-fallback="${fb}"`;
-    return `src="${U.esc(src)}" onerror="this.onerror=null;this.src='${fb}';this.closest('[data-photo]')&&this.closest('[data-photo]').classList.add('is-fallback')"`;
+    if(window.STOCK&&Object.hasOwn(STOCK,src))return `src="${STOCK[src]}"`;
+    if (src.startsWith('idb:')||src.startsWith('sbm:')) return `src="${fb}" data-media="${U.esc(src)}" data-fallback="${fb}"`;
+    return `src="${U.esc(src)}" data-fallback="${fb}"`;
   };
 
   /* ---------------- Silhouettes génériques ----------------
@@ -199,7 +202,7 @@ window.EDP = window.EDP || {};
     return new Promise((res) => c.toBlob((b) => res({ blob: b, w, h }), type, quality));
   }
   /* Produit une version web (1600 px) et une vignette (420 px), comme le fera le pipeline de production */
-  M.processImage = async (file) => {
+  M.prepareImage = async (file) => {
     if (!/^image\//.test(file.type)) throw new Error('type');
     if (file.size > 25 * 1024 * 1024) throw new Error('size');
     const img = await loadImage(file);
@@ -207,7 +210,12 @@ window.EDP = window.EDP || {};
     const type = cutout ? 'image/png' : 'image/jpeg';
     const web = await toBlob(img, cutout ? 2000 : 1600, 0.82, type);
     const thumb = await toBlob(img, 420, 0.74, type);
-    return { src: await M.put(web.blob), thumb: await M.put(thumb.blob), w: web.w, h: web.h, cutout };
+    if(!web.blob||!thumb.blob)throw Error('image');
+    return {web:web.blob,thumb:thumb.blob,w:web.w,h:web.h,cutout};
+  };
+  M.processImage = async file => {
+    const p=await M.prepareImage(file);
+    return {src:await M.put(p.web),thumb:await M.put(p.thumb),w:p.w,h:p.h,cutout:p.cutout};
   };
 
   /* ---------------- Piste audio synthétique ----------------
