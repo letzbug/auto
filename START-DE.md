@@ -1,4 +1,4 @@
-# Eau de Pétrole · Version 5.1
+# Eau de Pétrole · Version 5.2
 
 **Für den ersten Rundgang bitte ausschließlich Testdaten verwenden.** Die Website stammt aus `auto-main`. Für die Ausstellung dient `edp-main` mit Lancia, Porsche und Peugeot als Vorlage. Beide Originalarchive bleiben unverändert.
 

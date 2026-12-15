@@ -15,3 +15,29 @@ html{scroll-padding-top:0}body{overflow-x:clip}button,a{touch-action:manipulatio
 @media(max-width:760px){.page-showroom{--car-w:min(100vw,69svh)}.hall{height:clamp(575px,calc(93svh - 88px),750px)}.hall__lede{top:6.5%}.tt__stage{top:12%;bottom:40%}.tt__hud{width:90%;bottom:5%}.tt__caption{max-width:100%}.tt__dial{position:static;display:flex;justify-content:space-between}.tt__count{font-size:1rem}.tt__btn{width:44px;height:44px}.cap__model,.car-stage__caption .cap__model{font-size:clamp(1.78rem,6.45vw,2.7rem)}.cap__make{font-size:.88rem}.cap__meta{font-size:.89rem;gap:5px 16px}.cap__actions{margin-top:14px}.archive-links{grid-template-columns:1fr 1fr;width:90%;gap:.85rem;padding-top:2rem}.archive-links img{aspect-ratio:1.4}.archive-links b{font-size:clamp(.82rem,3.7vw,1.2rem)}.collection-bar__inner{display:grid;grid-template-columns:1fr auto;gap:12px;width:90%}.collection-bar__count{margin:0}.view-toggle,.collection-bar .filters{grid-column:1/-1}.view-toggle button{flex:1}.collection-bar .field--search{max-width:none}.collection-bar .field{min-width:0}.section__head{margin-bottom:1.6rem}.car-stage__media{min-height:290px;height:54svh}.car-stage__media img{object-fit:contain}.gallery__count{top:14px;bottom:auto}.site-foot{padding-block:2rem}.site-foot__grid{gap:1.5rem}.demo-bar{padding:6px 4vw;font-size:.69rem;letter-spacing:0}.demo-bar a{font-size:.74rem}.page-showroom .catalog__grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,285px),1fr))}}
 @media(max-width:535px){.site-head,.page-car .site-head,.page-services .site-head{gap:5px;min-height:74px}.brand__name{font-size:clamp(.82rem,3.4vw,1rem)}.brand__sub{font-size:.55rem}.site-head .brand{gap:6px}.site-head .brand img{width:30px;margin-top:-3px}.lang-switch button{font-size:.75rem;padding-inline:5px}.site-head .nav-toggle{min-width:32px;font-size:0}.nav-toggle:before{content:"";width:21px;height:14px;border-block:2px solid currentColor;background:linear-gradient(transparent 4px,currentColor 4px,currentColor 6px,transparent 6px)}.hall__title{font-size:.93rem;letter-spacing:.06em}.hall__title:before,.hall__title:after{width:19px}.tt__hud{gap:12px}.hours dl{grid-template-columns:1fr;gap:8px}.hours dd{margin-bottom:10px}.player{gap:12px}.car-stage__caption{bottom:1rem}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+/* Steinfort 5.2 — keep the hall behind the cars and the captions on navy. */
+.hall .scene__photo{filter:brightness(.83) saturate(.8) contrast(1.02);background-position:52% 48%}
+.hall .scene__grade{background:linear-gradient(180deg,#0d2541a8,#10263e65 26%,#10273e72 54%,#102941a3 72%,#112d4b 100%)}
+.hall .scene__vignette{background:radial-gradient(ellipse at 50% 46%,transparent 34%,#10294465 100%)}
+.hall .scene__floor{height:32%;background:linear-gradient(transparent,#112d4bc9 66%,#112d4b)}
+.hall .scene__light{opacity:.42}
+.hall .tt__stage{top:19%;bottom:21%}
+.hall .tt-car.is-photo .tt-car__img{
+ --fade:radial-gradient(ellipse 52% 39% at 50% 56%,#000 60%,#000a 75%,transparent 100%);
+ mask-image:var(--fade);-webkit-mask-image:var(--fade)
+}
+.hall .tt-car.is-cutout{top:84%;margin-top:0;translate:0 -100%}
+.hall .tt-car.is-cutout .tt-car__img{translate:0 var(--foot,0%)}
+.hall .tt-car.is-cutout .tt-car__refl{translate:0 calc(-1 * var(--foot,0%) / .38);opacity:.11}
+.hall .tt__hud{z-index:8}
+.hall .tt__caption{text-shadow:0 2px 12px #071a2cde}
+@media(min-aspect-ratio: 17/10) and (min-width:1100px){
+ .hall .scene__photo{background-size:100% 115%;background-position:50% 50%}
+}
+@media(max-width:760px){
+ .hall .tt__stage{top:16%;bottom:36%}
+ .hall .tt-car.is-cutout{top:83%}
+ .hall .scene__photo{background-position:76% 50%}
+ .hall .scene__floor{height:45%}
+}

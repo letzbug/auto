@@ -41,7 +41,7 @@ const pause=ms=>new Promise(r=>setTimeout(r,ms));
    w.HTMLDialogElement.prototype.showModal=function(){this.open=true};
    w.HTMLDialogElement.prototype.close=function(){this.open=false;this.dispatchEvent(new w.Event('close'))};
    for(const el of d.querySelectorAll('script[src]')){
-     const src=el.getAttribute('src');let code=fs.readFileSync(path.resolve(path.dirname(f),src),'utf8');
+     const src=el.getAttribute('src').split('?')[0];let code=fs.readFileSync(path.resolve(path.dirname(f),src),'utf8');
      if(src.endsWith('config.js'))code="window.EDP_CONFIG="+JSON.stringify({mode:'supabase',url:configured?'https://example-test.supabase.co':'',publishableKey:'sb_publishable_TEST_0'});
      vm.runInContext(code,dom.getInternalVMContext(),{filename:src});
    }

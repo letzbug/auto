@@ -14,6 +14,15 @@
   const filters = { q: '', make: '', era: '', price: '', status: 'available' };
   let list = []; let catalogLimit = EDP.config.pageSize;
   const hall = U.$('.hall');
+  window.addEventListener('keydown',e=>{
+    if(!['ArrowLeft','ArrowRight'].includes(e.key)||e.defaultPrevented||e.isComposing||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
+    const target=e.target;
+    if(target.isContentEditable||target.closest?.('input,select,textarea,[role=slider],dialog,[role=dialog]')||document.querySelector('dialog[open]'))return;
+    const box=hall.getBoundingClientRect();
+    if(box.bottom<box.height*.4||box.top>innerHeight*.6||!tt.count)return;
+    e.preventDefault();e.stopPropagation();
+    hall.querySelector(e.key==='ArrowRight'?'[data-tt-next]':'[data-tt-prev]').click();
+  },true);
 
   /* ---------- Libellés communs ---------- */
   const priceLabel = (v) => (v.status === 'sold' ? t('status.sold') : v.priceOnRequest || v.price == null ? t('car.priceOnRequest') : U.fmtPrice(v.price));
@@ -231,3 +240,31 @@
     setTimeout(() => { hall.classList.add('is-open'); tt.setItems(stage, { spinFrom: -1.4 }); }, 1050);
   } else hall.classList.add('is-open');
 })(window.EDP);
+
+// Keep transparent lower margins from lifting keyed cars above their shadows.
+(() => {
+ const hall=document.querySelector('.hall');
+ if(!hall)return;
+ function ground(img){
+  if(!img.matches('.tt-car.is-cutout .tt-car__img')||!img.naturalWidth)return;
+  const canvas=document.createElement('canvas'),w=canvas.width=360,h=canvas.height=240;
+  const scale=Math.min(w/img.naturalWidth,h/img.naturalHeight);
+  const dw=scale*img.naturalWidth,dh=scale*img.naturalHeight;
+  const ctx=canvas.getContext('2d');
+  if(!ctx)return;
+  try{
+   ctx.drawImage(img,(w-dw)/2,h-dh,dw,dh);
+   const p=ctx.getImageData(0,0,w,h).data;
+   for(let y=h-1;y>=0;y--){
+    let count=0;
+    for(let x=0;x<w;x++)if(p[(y*w+x)*4+3]>145)count++;
+    if(count>=6){
+     img.parentElement.style.setProperty('--foot',((h-y-1)*100/h)+'%');
+     break
+    }
+   }
+  }catch{/* Remote images without pixel access retain bottom alignment. */}
+ }
+ hall.addEventListener('load',e=>ground(e.target),true);
+ hall.querySelectorAll('.tt-car.is-cutout .tt-car__img').forEach(ground);
+})();
