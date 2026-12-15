@@ -45,3 +45,8 @@ Sous **Clients**, décoche **Client actif** lorsqu’un suivi régulier s’arr�
 4. Trie les voitures, donne un nom au programme et vérifie **Aperçu**. **Export USB** crée un seul fichier HTML à ouvrir dans un navigateur. **F** active le plein écran. Pour le transfert à distance, vérifie sur le Pi que le nouveau programme a bien remplacé l’ancien avant de couper Internet.
 
 Les exemples de prix, de rendez-vous, de clients et de statistiques ne constituent pas le stock ni les résultats réels de la maison.
+
+## Garage 5.3
+
+Dans Historique → Ajouter, saisir la date réelle, le type, le véhicule, le prestataire et le compte rendu. Filtrer par année et type. Une échéance ne prouve pas une intervention. Activer séparément chaque service demandé et vérifier les anciennes dates.
+Chercher « depot » pour les voitures présentes. Confirmer chaque sortie. Dans Mode salon → Note rapide, une note suffit. Photo facultative. Avec Supabase, se connecter avant le salon et garder la page ouverte. Seules les nouvelles notes peuvent être mises en attente hors connexion. Vérifier la synchronisation au retour du réseau.

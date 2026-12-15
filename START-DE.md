@@ -1,4 +1,4 @@
-# Eau de Pétrole · Version 5.2
+# Eau de Pétrole · Version 5.3
 
 **Für den ersten Rundgang bitte ausschließlich Testdaten verwenden.** Die Website stammt aus `auto-main`. Für die Ausstellung dient `edp-main` mit Lancia, Porsche und Peugeot als Vorlage. Beide Originalarchive bleiben unverändert.
 
@@ -26,7 +26,7 @@ Die öffentliche Oberfläche ist auf Französisch, Deutsch und Englisch angelegt
 |---|---|
 | Demo | Lokale Beispieldaten ohne Login. Nur dieser Browser, dieses Profil und dieselbe Webadresse. Auf dem PC setzt **Réinitialiser la démo** die neue Demo samt Medien nach Rückfrage zurück. |
 | Echtbetrieb | Eigener Supabase-Zugang, freigeschaltete Konten, gemeinsame Datenbank und private Medien. Ein Wechsel zu Supabase übernimmt keine lokalen Daten. Der Bestand beginnt leer. |
-| Termine | Fälligkeiten werden pro Kundenfahrzeug eingetragen. Auf der Startseite erscheinen überfällige und in den nächsten 30 Tagen anstehende Einträge. Nach Erledigung einen Folgetermin wählen. Keine automatische Schätzung gesetzlicher Fristen oder externe Benachrichtigung. |
+| Termine | Pro Fahrzeug nur beauftragte Dienste aktivieren, Datum und Vorlauf manuell wählen. Alte Termine unter Services à vérifier prüfen. Keine automatische Behördenabfrage. |
 | Anfragen | Website-Anfragen erscheinen unter **Demandes**. Bei gleicher E-Mail gibt es eine Zuordnung. Prüfen und bei einer gemeinsamen oder abweichenden Adresse die Zuordnung im Eingang ändern. |
 | Suchaufträge | Die Schaltflächen öffnen Google-Suchen nach Marke, Modell und Jahren, jeweils beschränkt auf eine Börse oder auf öffentliche Foren und Clubs. **Piste** speichert eine Fundstelle. Automatische Suche optional über die Serverfunktion. Preis, Verfügbarkeit, Farbe und Echtheit am Inserat prüfen. |
 | Ausstellung | Pro Wagen bis zu drei Fotos mit Angaben aus dem Bestand. Keine CRM-Daten im Player. Die Option für das Netzwerk ist in der Demo deaktiviert. |
@@ -93,3 +93,8 @@ Für einen Entzug die Zeile in `edp_bank_users` entfernen und aktive Sitzungen b
 - [Row Level Security](https://supabase.com/docs/guides/database/postgres/row-level-security)
 - [Supabase API-Schlüssel](https://supabase.com/docs/guides/api/api-keys)
 - [Storage-Zugriffsregeln](https://supabase.com/docs/guides/storage/security/access-control)
+
+## Garage 5.3
+
+Unter Historique → Ajouter lassen sich frühere Leistungen mit Datum, Fahrzeug, Werkstatt und Bericht erfassen. Jahr und Art filtern den Verlauf. Fehlende Einträge belegen keine ausgefallene Wartung.
+„depot“ findet aktuelle Fahrzeuge bis zur bestätigten Rückgabe. Mode salon → Note rapide benötigt nur eine Notiz. Foto optional. Die Demo bleibt lokal. Mit Supabase zunächst online anmelden und die Garage geöffnet lassen. Neue Messenotizen werden bei Netzausfall verschlüsselt im Browser gepuffert und bei Wiederverbindung synchronisiert. Vor dem Löschen von Browserdaten den Abgleich prüfen. Kein Offline-Neustart. Kein SQL-Update gegenüber 5.2.

@@ -5,7 +5,7 @@
  const app=$('[data-app]'),gate=$('[data-gate]'),bar=$('#omni'),hits=$('#hits');
  EDP.i18n.init();EDP.chrome.scene($('[data-gate-scene]'),{slot:'garage',root:'../'});
  const menu=[
-  ['cockpit','Aujourd’hui','home'],['clients','Clients','people'],['agenda','Agenda','calendar'],['orders','Recherches Europe','globe'],
+  ['cockpit','Aujourd’hui','home'],['salon','Mode salon','edit'],['depot','Dépôt','car'],['clients','Clients','people'],['agenda','Agenda','calendar'],['orders','Recherches Europe','globe'],
   ['inbox','Demandes','mail','requests'],['collection','Collection','car'],['studio','Studio photo','camera'],['display','Exposition','tv'],
   ['chiffres','Statistiques','file'],['radar','Market Radar','search','radar'],['demandes','Suivi & alertes','check'],['evenements','Événements','calendar'],['partenaires','Partenaires','people'],['journal','Journal','file']
  ];
@@ -24,7 +24,7 @@
    if(!active)return;
    const q=bar.value.trim();if(!q)return clear();
    const rs=EDP.crm.lookup(q);
-   hits.hidden=false;hits.innerHTML=`<div class="hitcount">${rs.length} résultat${rs.length===1?'':'s'}</div>`+rs.map(r=>`<div class="omni-result"><a class="open-hit" href="${esc(r.href)}"><div><strong>${esc(r.name)}</strong><small>${esc(r.text)}</small></div><b>${esc(r.type)}</b></a>${r.phones||''}</div>`).join('');
+   hits.hidden=false;hits.innerHTML=`<div class="hitcount">${rs.length} résultat${rs.length===1?'':'s'}${EDP.services.query(q)?' · Dépôt actuel':''}</div>`+rs.map(r=>`<div class="omni-result"><a class="open-hit" href="${esc(r.href)}"><div><strong>${esc(r.name)}</strong><small>${esc(r.text)}</small></div><b>${esc(r.type)}</b></a>${r.phones||''}</div>`).join('');
  }
  bar.oninput=search;bar.onfocus=search;
  hits.onclick=e=>{const a=e.target.closest('.open-hit');if(a){e.preventDefault();location.hash=a.hash;clear();bar.blur()}};
@@ -43,7 +43,7 @@
  }});
  window.addEventListener('beforeunload',e=>{if(G.dirty){e.preventDefault();e.returnValue=''}});
  async function start(){
-   await S.init(true);active=true;gate.hidden=true;app.hidden=false;
+   await S.init(true);await EDP.fair.start();active=true;gate.hidden=true;app.hidden=false;
    if(DEMO){
     $('#sync').innerHTML='<b>Démo locale</b><span> · Données fictives uniquement</span>';
     $('.side__foot').insertAdjacentHTML('beforeend','<button id="restart">Réinitialiser la démo</button>');

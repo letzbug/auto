@@ -2,7 +2,8 @@
 (function(EDP){
  'use strict';
  const G=EDP.garage,S=EDP.store,U=EDP.util;
- const R=EDP.crm={},D=EDP.directory,P=EDP.albums;
+ const R=EDP.crm={},D=EDP.directory,P=EDP.albums,V=EDP.services;
+ const Efair=()=>EDP.fair;
  const report=(msg,kind='success')=>U.toast(msg,kind);
  const nums=(n)=>n?new Intl.NumberFormat('fr-LU').format(n)+' €':'';
  const words=(...v)=>v.filter(Boolean).join(' · ');
@@ -15,6 +16,7 @@
  const no=s=>`<div class="no-data">${esc(s)}</div>`;
  const input=(key,title,val='',type='text',extra='',wide=false)=>`<label class="control ${wide?'full':''}">${esc(title)}<input name="${key}" type="${type}" value="${esc(val)}" ${extra} ${extra.includes('maxlength')?'':'maxlength="250"'}></label>`;
  const area=(key,title,val='',n=3)=>`<label class="control full">${esc(title)}<textarea name="${key}" rows="${n}" maxlength="10000">${esc(val)}</textarea></label>`;
+ const provider=(v='')=>select('provider','Intervention réalisée par',v,[['','Non précisé / simple échange'],'Eau de Pétrole','Atelier externe','Client']);
  const select=(key,title,val,opts,extra='')=>`<label class="control">${esc(title)}<select name="${key}" ${extra}>${opts.map(a=>{let [k,t]=Array.isArray(a)?a:[a,a];return `<option value="${esc(k)}" ${k===val?'selected':''}>${esc(t)}</option>`}).join('')}</select></label>`;
  const tick=(key,title,on)=>`<label class="tick full"><input name="${key}" type="checkbox" ${on?'checked':''}><span>${esc(title)}</span></label>`;
  const title=(h,s,b='')=>`<header class="desk__head"><div><h1 class="desk__title">${esc(h)}</h1>${s?`<p class="desk__sub">${esc(s)}</p>`:''}</div><div class="desk__actions">${b}</div></header>`;
@@ -29,9 +31,9 @@
    const base=[['Marc Weber','Steinfort','FR',true,true,'Privilégie une boîte manuelle et un toit ouvrant.'],['Élise Muller','Esch-sur-Alzette','DE',true,false,'Joignable en fin de journée.'],['Giulia Rossi','Luxembourg','FR',true,true,'Rallyes historiques en Italie. Préfère les intérieurs clairs.'],['Tom Becker','Mersch','DE',false,true,'A revendu sa Mini. Intéressé par un cabriolet anglais.'],['Anne Simon','Capellen','FR',false,false,'A demandé de ne plus être contactée.']];
    return {directoryVersion:51,clients:base.map(([name,city,lang,active,follow,notes],i)=>({id:'c'+i,name,city,lang,active,follow,notes,email:('demo'+(i+1)+'@example.com'),...D.seedContact(i),modified:day(-i)})),
    owned:[
-    {id:'a0',clientId:'c0',model:'Porsche 911 TE',year:'1971',km:'87900',kind:'Achat chez nous',date:day(-249),price:119900,ct:day(4),service:day(19),notes:'Dossier de factures complet.',plate:'EDP 071',album:D.seedPhotos()},
-    {id:'a1',clientId:'c1',model:'MG B Roadster',year:'1972',kind:'Achat chez nous',date:day(-421),price:18500,ct:day(41),service:day(2),km:99800,notes:'Vidange et filtre à huile.'},
-    {id:'a2',clientId:'c2',model:'Fiat 500 L',year:'1971',kind:'Véhicule du client',ct:day(9),service:day(65),km:45200}],
+    {id:'a0',clientId:'c0',model:'Porsche 911 TE',year:'1971',km:'87900',kind:'Achat chez nous',date:day(-249),price:119900,ct:day(4),service:day(19),notes:'Dossier de factures complet.',ctOn:true,serviceOn:false,depotOn:true,depotFrom:day(-9),depotPlace:'Hall A · 02',depotPrice:119900,commission:5,plate:'EDP 071',album:D.seedPhotos()},
+    {id:'a1',clientId:'c1',model:'MG B Roadster',year:'1972',kind:'Achat chez nous',date:day(-421),price:18500,ct:day(41),service:day(2),serviceOn:true,ctOn:false,km:99800,notes:'Vidange et filtre à huile.'},
+    {id:'a2',clientId:'c2',model:'Fiat 500 L',year:'1971',kind:'Véhicule du client',ct:day(9),service:day(65),ctOn:false,serviceOn:false,storageOn:true,storageFrom:day(-8),storagePlace:'Hall B · 03',km:45200}],
    activity:[
     {id:'n0',clientId:'c0',type:'Demande',date:day(-6),model:'Lancia Fulvia',notes:'Recherche une série 1. Couleur bleu marine, jantes Cromodora. Schiebedach possible.'},
     {id:'n1',clientId:'c0',type:'Appel',date:day(-2),model:'Porsche 911 TE',notes:'Rappeler au sujet du contrôle technique.'},
@@ -64,10 +66,10 @@
  function indexClient(c,g){
   let lines=[fields(c),D.index(c)];
   for(const key of Object.keys(g))lines.push(...g[key].map(fields));
-  return lines.join(' ')
+  lines.push(...V.rows({owned:g.owned,byId:new Map([[c.id,c]])}).map(x=>x.text));return lines.join(' ')
  }
  function clientMatch(c,g,q){
-   if(!q||!q.trim())return true;
+   if(!q||!q.trim())return true;if(V.query(q))return V.find({owned:g.owned,byId:new Map([[c.id,c]])},q).length>0;
    const digits=D.dial(q);
    const term=digits&&digits.replace(/\D/g,'').length>=7?digits:q;
    return matches(indexClient(c,g),term)
@@ -78,40 +80,42 @@
  }
  R.lookup=q=>{
    if(!q.trim())return [];
-   const a=snapshot(),results=[];
+   const a=snapshot(),results=[];if(V.query(q))return V.find(a,q);
    for(const c of a.clients){const g=a.groups.get(c.id);if(clientMatch(c,g,q))results.push({name:c.name,text:hint(c,g,q),phones:D.numbers(c,'task-numbers'),href:route(c.id),type:'Client',priority:matches(c.name,q)?0:1})}
    for(const r of a.requests)if(!r.customer&&matches(fields(r),q))results.push({name:r.name,text:words(r.request,r.model,r.message),type:'Demande',href:'#/inbox/'+r.id,priority:2});
    for(const v of a.cars)if(matches([carTitle(v),v.year,v.colorExt,v.engine,v.condition,v.internal?.notes,v.internal?.supplier,v.mileageKm,v.country,v.transmission,v.price,v.status,...Object.values(v.notes||{}).map(n=>n.text)].join(' '),q))results.push({name:carTitle(v),text:words(v.year,v.colorExt,v.internal?.notes),type:'Stock',href:'#/collection/'+v.id,priority:3});
    for(const r of a.findings)if(matches(fields(r),q))results.push({name:r.title,text:words(r.notes,r.state,r.url),type:'Piste',href:'#/orders/'+r.orderId,priority:2});
    for(const task of a.tasks)if(!task.clientId&&matches(fields(task),q))results.push({name:task.label,text:words(task.type,task.notes),href:'#/agenda/'+task.id,type:'Tâche',priority:3});
+   Efair().search(a,q,results);
    return results.sort((a,b)=>a.priority-b.priority)
  };
  function upcoming(d){
-  const out=d.tasks.map(x=>({...x,kind:'task',client:d.byId.get(x.clientId)}));
-  for(const v of d.owned)for(const k of ['ct','service'])if(v[k]&&!v.former){
-   const type=k==='ct'?'Contrôle technique':'Entretien';
-   out.push({kind:k,id:v.id,clientId:v.clientId,client:d.byId.get(v.clientId),date:v[k],type,label:words(type,v.model),notes:v.plate})
+  const leads=new Map(d.activity.filter(a=>a.fair).map(a=>[a.id,a]));
+  const out=d.tasks.map(x=>({...x,kind:'task',client:d.byId.get(x.clientId),lead:leads.get(x.leadId)}));
+  for(const v of d.owned)for(const k of V.keys)if(v[k]&&V.active(v,k)){
+   const type=V.label(k);
+   out.push({kind:k,id:v.id,clientId:v.clientId,client:d.byId.get(v.clientId),date:v[k],notice:v[k+'Lead'],type,label:words(type,v.model),notes:words(v.plate,V.detail(v,k))})
   }
   return out.sort((a,b)=>(a.date+(a.time||'23:59')).localeCompare(b.date+(b.time||'23:59')))
  }
  function rowTask(x){
-  const badge=x.done?chip('Terminé','positive'):x.date<day()?chip('En retard','late'):x.date===day()?chip("Aujourd’hui",'today'):chip(x.type,x.kind==='task'?'':'positive');
+  const badge=x.done?chip('Terminé','positive'):x.date<day()?chip('En retard','late'):x.date===day()?chip("Aujourd’hui",'today'):chip(x.type,x.kind==='task'?'':V.tone(x.date));
   return `<div class="taskline ${x.done?'complete':''}"><button type="button" title="${x.done?'Rouvrir':'Terminer'}" aria-label="${esc((x.done?'Rouvrir ':'Terminer ')+x.label)}" class="task-check" data-do="finish:${x.kind}:${x.id}">${x.done?ico('check'):''}</button>
     <div><button class="tasklink" data-do="edit:${x.kind==='task'?'tasks':'owned'}:${x.id}">${esc(x.label)}</button>
-    <div class="meta">${clientLink(x.client)}${x.client&&x.notes?' · ':''}${esc(x.notes||'')}</div>${D.numbers(x.client,'task-numbers')}</div><div class="taskdate">${badge}<span>${esc(words(nice(x.date),x.time))}</span></div></div>`
+    <div class="meta">${clientLink(x.client)}${x.lead?mini('lead:'+x.lead.id,'Note salon'):''}${x.client&&x.notes?' · ':''}${esc(x.notes||'')}</div>${D.numbers(x.client||x.lead,'task-numbers')}</div><div class="taskdate">${badge}<span>${esc(words(nice(x.date),x.time))}</span></div></div>`
  }
  const listTasks=xs=>xs.map(rowTask).join('')||no('Rien à prévoir sur cette période.');
  const reqRow=r=>`<a class="pair" href="#/inbox/${r.id}"><span><strong>${esc(r.name)}</strong><small>${esc(words(r.request,r.model))}</small></span><small>${nice(r.createdAt)}</small></a>`;
  const sub=(url,text)=>`<a class="local-link" href="${url}">${esc(text)}</a>`;
  function overview(host){
-   const d=snapshot(),all=upcoming(d).filter(x=>!x.done),pending=all.filter(x=>x.date<=day(30));
+   const d=snapshot(),all=upcoming(d).filter(x=>!x.done),pending=all.filter(V.ready);
    const incoming=d.requests.filter(x=>x.status==='new').sort(byDate),available=d.cars.filter(v=>v.status==='published');
    const stat=(n,label,href,kind='')=>`<a class="stat ${kind}" href="${href}"><strong>${n}</strong>${esc(label)}</a>`;
    const today=new Date(day()+'T12:00Z').toLocaleDateString('fr-LU',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
-   const controls=iconBtn('new:clients','Client','plus')+iconBtn('new:tasks','Nouvelle tâche','plus','btn--primary');
+   const controls=iconBtn('quick','Note rapide','edit','btn--primary')+iconBtn('new:clients','Client','plus')+iconBtn('new:tasks','Nouvelle tâche','plus');
    host.innerHTML=title('Bonjour Luca',today[0].toUpperCase()+today.slice(1)+' · Steinfort',controls)+
-     `<div class="stats">${stat(pending.filter(x=>x.date<day()).length,'En retard','#/agenda/late','urgent')}${stat(pending.filter(x=>x.date===day()).length,"Aujourd’hui",'#/agenda/today')}${stat(pending.filter(x=>x.kind!=='task').length,'Contrôles & entretiens · 30 j','#/agenda/auto')}${stat(d.orders.filter(x=>x.state!=='Clos').length,'Recherches en cours','#/orders')}</div>
-     <div class="split"><div>${panel('À faire et à venir',listTasks(pending.slice(0,8)),sub('#/agenda','Tout l’agenda'))}
+     `<div class="stats">${stat(pending.filter(x=>x.date<day()).length,'En retard','#/agenda/late','urgent')}${stat(pending.filter(x=>x.date===day()).length,"Aujourd’hui",'#/agenda/today')}${stat(pending.filter(x=>x.kind!=='task').length,'Rappels de service','#/agenda/auto')}${stat(d.orders.filter(x=>x.state!=='Clos').length,'Recherches en cours','#/orders')}</div>
+     ${Efair().dashboard(d)}<div class="split"><div>${panel('À faire et à venir',listTasks(pending.slice(0,8)),sub('#/agenda','Tout l’agenda'))}
      </div><div>${panel('Demandes à traiter',incoming.slice(0,4).map(reqRow).join('')||no('Pas de nouvelle demande.'),sub('#/inbox',String(incoming.length)+' à lire'))}
      <a class="garage-photo" href="#/collection"><img src="../assets/garage.webp" alt=""><span>Collection<strong>${available.length} voitures disponibles</strong></span></a>
      </div></div>`;
@@ -136,22 +140,32 @@
   const contact=D.contactCard(c);
   const vehicles=g.owned.map(v=>`<article class="entry"><div class="headrow"><strong>${esc(words(v.model,v.year))}</strong>${mini('edit:owned:'+v.id,'Modifier','edit')}</div>
     <div class="meta">${esc(words(v.kind,v.date&&nice(v.date),nums(v.price),v.km&&U.fmtKm(+v.km),v.plate))}</div>
-    <div class="actions">${v.former?chip('Ancien véhicule'):due('Contrôle technique',v.ct)+due('Entretien',v.service)}</div>${note(v.notes)}${P.card(v)}
+    <div class="actions">${v.former?chip('Ancien véhicule'):V.summary(v)}</div>${note(v.notes)}${P.card(v)}
     <div class="actions">${mini('dealer:'+v.id,'Proposer à un marchand','file')}${v.stockId?sub('#/collection/'+v.stockId,'Stock'):''}</div></article>`).join('');
   const events=[...g.activity,...g.tasks.filter(t=>t.done).map(t=>({...t,model:t.label,type:'Terminé',date:t.finished||t.date,from:'tasks'})),...g.owned.map(v=>({...v,type:v.kind,notes:nums(v.price),from:'owned'})),...g.orders.map(v=>({...v,type:'Recherche',model:carTitle(v),from:'orders'})),...g.requests.map(v=>({...v,date:v.createdAt,type:v.request+' · Site',notes:v.message,from:'inbox'}))].sort(byDate);
   host.innerHTML=`<div class="crumb">${sub('#/clients','Clients')} ${ico('next')} ${status(c)}</div>`+title(c.name,D.subtitle(c),iconBtn('edit:clients:'+id,'Modifier','edit')+iconBtn('new:activity:'+id,'Note / demande','plus','btn--primary'))+
     `${contact}<div class="split"><div>${panel('Véhicules et achats',vehicles||no('Aucun véhicule renseigné.'),mini('new:owned:'+id,'Véhicule','plus'))}
-    ${panel('Historique',events.map(e=>`<div class="entry"><div class="headrow"><strong>${esc(words(e.type,e.model))}</strong><button class="local-link" data-do="${e.from==='inbox'?'inbox':('edit:'+(e.from||'activity'))}:${e.id}">${nice(e.date)} ${ico('edit')}</button></div>${note(e.notes)}</div>`).join('')||no('Aucun échange enregistré.'),mini('new:activity:'+id,'Ajouter','plus'))}</div>
+    ${panel('Historique',`<div class="entry formgrid" id="historyFilters">${select('year','Année','',[['','Toutes les années'],...new Set(events.map(e=>String(e.date||'').slice(0,4)).filter(x=>/^\d{4}$/.test(x)).sort().reverse())])}${select('service','Intervention','',[['','Tout l’historique'],...new Set(events.map(e=>e.type).filter(Boolean))])}<small id="historyCount" aria-live="polite"></small></div>`+events.map(e=>`<div class="entry" data-history><div class="headrow"><strong>${esc(words(e.type,e.model))}</strong><button class="local-link" data-do="${e.from==='inbox'?'inbox':('edit:'+(e.from||'activity'))}:${e.id}">${nice(e.date)} ${ico('edit')}</button></div>${e.provider?chip(esc(e.provider),"positive"):""}${note(e.notes)}</div>`).join('')||no('Aucun échange enregistré.'),mini('new:activity:'+id,'Ajouter','plus'))}</div>
     <div>${panel('Préférences',`<div class="entry">${note(c.notes)||no('Aucune note.')}${chip(c.follow?words('Relance autorisée',c.followSince&&nice(c.followSince)):'Pas de relance commerciale',c.follow?'positive':'')}</div>`)}
     ${panel('À prévoir',listTasks(upcoming(d).filter(x=>x.clientId===id&&!x.done)),mini('new:tasks:'+id,'Tâche','plus'))}
     ${panel('Recherches',g.orders.map(x=>`<a class="pair" href="#/orders/${x.id}"><span><strong>${esc(carTitle(x))}</strong><small>${esc(words(x.state,nums(x.budget)))}</small></span>${ico('next')}</a>`).join('')||no('Aucun mandat.'),mini('new:orders:'+id,'Mandat','plus'))}</div></div>`
+  const filters=host.querySelector('#historyFilters');
+  filters.onchange=()=>{
+   const year=filters.querySelector('[name=year]').value,service=filters.querySelector('[name=service]').value;
+   let n=0;
+   host.querySelectorAll('[data-history]').forEach((row,i)=>{
+    const e=events[i],show=String(e.date||'').startsWith(year)&&(!service||service===e.type);
+    row.style.display=show?'':'none';if(show)n++;
+   });
+   filters.querySelector('small').textContent=n?n+' résultat(s)':'Aucune entrée enregistrée pour cette sélection.';
+  };filters.onchange();
  }
  function agenda(host,st){
   const d=snapshot();let xs=upcoming(d);
-  const opts=[['all','À venir'],['late','En retard'],['today','Aujourd’hui'],['auto','Contrôles & entretiens · 30 j'],['done','Terminées']];
+  const opts=[['all','À venir'],['late','En retard'],['today','Aujourd’hui'],['auto','Rappels de service'],['done','Terminées']];
   const id=opts.some(([k])=>st===k)?st:'all';
-  const keep=x=>id==='done'?x.done:!x.done&&(id==='all'||id==='late'&&x.date<day()||id==='today'&&x.date===day()||id==='auto'&&x.kind!=='task'&&x.date<=day(30));
-  host.innerHTML=title('Agenda','Les contrôles et les entretiens proviennent des fiches véhicule.',iconBtn('new:tasks','Nouvelle tâche','plus','btn--primary'))+`<div class="pills">${opts.map(([k,t])=>`<a class="${id===k?'is-active':''}" href="#/agenda/${k}">${t}</a>`).join('')}</div>`+panel(opts.find(o=>o[0]===id)[1],listTasks(xs.filter(keep)));
+  const keep=x=>id==='done'?x.done:!x.done&&(id==='all'||id==='late'&&x.date<day()||id==='today'&&x.date===day()||id==='auto'&&x.kind!=='task'&&V.ready(x));
+  host.innerHTML=title('Agenda','Les services confiés au Garage figurent ici avec leur échéance.',iconBtn('new:tasks','Nouvelle tâche','plus','btn--primary'))+`<div class="pills">${opts.map(([k,t])=>`<a class="${id===k?'is-active':''}" href="#/agenda/${k}">${t}</a>`).join('')}</div>`+panel(opts.find(o=>o[0]===id)[1],listTasks(xs.filter(keep)));
   if(st&&id!==st&&xs.some(x=>x.id===st&&x.kind==='task'))edit('tasks',st)
  }
  function inbox(host,id){
@@ -232,10 +246,10 @@
    html=D.form(v)
   }
   if(kind==='tasks')html=client+select('type','Action',v.type,['Appel','Offre','Visite','Atelier','Suivi','Autre'])+input('label','À faire *',v.label,'text',need,true)+date('date','Échéance *',day(),need)+input('time','Heure',v.time,'time')+area('notes','Notes',v.notes)+tick('done','Terminée',v.done);
-  if(kind==='activity')html=client+date('date','Date *',day(),need)+select('type','Type',v.type,['Note','Demande','Appel','Visite','Offre','E-mail','Vente','Contrôle technique','Entretien'])+input('model','Véhicule',v.model)+area('notes','Contenu *',v.notes,5);
+  if(kind==='activity')html=client+date('date','Date *',day(),need)+select('type','Type',v.type,['Note','Demande','Appel','Visite','Offre','E-mail','Vente','Contrôle technique','Entretien'])+provider(v.provider)+input('model','Véhicule',v.model)+area('notes','Contenu *',v.notes,5);
   if(kind==='owned'){
    const cars=d.cars.slice().sort((a,b)=>carTitle(a).localeCompare(carTitle(b)));
-   html=client+select('stockId','Reprendre une fiche du stock',v.stockId,[['','Saisie libre'],...cars.map(c=>[c.id,words(carTitle(c),c.year)])])+input('model','Marque et modèle *',v.model,'text',need)+input('year','Année',v.year,'number','min="1880" max="2099"')+select('kind','Origine',v.kind,['Achat chez nous','Véhicule du client','Reprise','Dépôt-vente'])+date('date','Date d’achat ou de reprise','')+input('price','Prix (€)',v.price,'number',curr)+input('km','Kilométrage',v.km,'number','min="0"')+input('plate','Immatriculation',v.plate)+input('vin','N° de châssis',v.vin)+date('ct','Prochain contrôle technique','')+date('service','Prochain entretien','')+area('notes','Notes internes',v.notes)+tick('former','Ancien véhicule · arrêter les rappels',v.former)+P.editor()
+   html=client+select('stockId','Reprendre une fiche du stock',v.stockId,[['','Saisie libre'],...cars.map(c=>[c.id,words(carTitle(c),c.year)])])+input('model','Marque et modèle *',v.model,'text',need)+input('year','Année',v.year,'number','min="1880" max="2099"')+select('kind','Origine',v.kind,['Achat chez nous','Véhicule du client','Reprise','Dépôt-vente'])+date('date','Date d’achat ou de reprise','')+input('price','Prix (€)',v.price,'number',curr)+input('km','Kilométrage',v.km,'number','min="0"')+input('plate','Immatriculation',v.plate)+input('vin','N° de châssis',v.vin)+V.form(v)+area('notes','Notes internes',v.notes)+tick('former','Ancien véhicule · arrêter les rappels',v.former)+P.editor()
   }
   if(kind==='orders')html=client+date('date','Mandat du',day(),need)+input('make','Marque *',v.make,'text',need+' maxlength="55"')+input('model','Modèle *',v.model,'text',need+' maxlength="90"')+input('yearFrom','Année min.',v.yearFrom,'number','min="1880" max="2099"')+input('yearTo','Année max.',v.yearTo,'number','min="1880" max="2099"')+input('budget','Budget max. (€)',v.budget,'number',curr)+input('color','Couleur',v.color)+select('state','Statut',v.state,['Ouvert','En discussion','Clos'])+area('notes','Critères complémentaires et notes internes',v.notes)+(cfg.marketWatch&&!DEMO?tick('watch','Demander la veille automatique sur les pages publiques. Seuls la marque, le modèle et les années sont transmis.',v.watch):'');
   if(kind==='findings')html=input('title','Intitulé *',v.title,'text',need,true)+input('url','Adresse de l’annonce (HTTPS)',v.url,'url','',true)+input('price','Prix demandé (€)',v.price,'number',curr)+date('date','Trouvée le',day(),need)+select('state','Statut',v.state,['À vérifier','Contacté','Proposée','Écartée'])+area('notes','Notes',v.notes);
@@ -246,15 +260,17 @@
   const form=R.dialog(head,`<div class="formgrid">${html}</div>`,remove+submit('Enregistrer')+more,async(data,action,f)=>{
     if(action==='delete'){
       if(!confirm('Supprimer cette entrée de la fiche ?'))return;
-      await S.change(kind,v,true);sheet.close();
+      if(kind==='tasks'&&v.leadId)await Efair().updateTask(v,true);else await S.change(kind,v,true);sheet.close();
       if(kind==='orders')location.hash='#/orders';else G.route();return
     }
     for(const el of $$('input[type=checkbox]',f))data[el.name]=el.checked;
     if(kind==='clients')D.validate(data,id,d.clients,f);
-    for(const el of $$('[required]',f))if(!data[el.name])throw Error('Complétez les champs obligatoires.');
+    for(const el of $$('[required]',f))if(!el.disabled&&!data[el.name])throw Error('Complétez les champs obligatoires.');
     if(kind==='clients'&&data.follow&&(!v.follow||cleanMail(data.email)!==cleanMail(v.email)))data.followSince=day();
     if(kind==='clients'&&!data.follow)data.followSince='';
+    if(kind==='activity'&&data.provider&&data.date>day())throw Error('Une intervention réalisée ne peut pas être dans le futur.');
     if(kind==='activity'&&!data.notes)throw Error('Renseignez le contenu de la note.');
+    if(kind==='tasks'&&v.leadId)data.clientId=v.clientId||'';
     if(kind==='tasks')data.finished=data.done?(v.finished||day()):'';
     if(kind==='orders'){
       if(data.yearFrom&&data.yearTo&&Number(data.yearFrom)>Number(data.yearTo))throw Error('Vérifiez les années.');
@@ -264,8 +280,8 @@
       if(data.url&&!safeUrl(data.url))throw Error('Adresse HTTPS attendue.');
       data.orderId=v.orderId||parent
     }
-    if(kind==='owned')data.album=await album.commit();
-    const next=await S.change(kind,{...v,...data});sheet.close();report('Enregistré.');
+    if(kind==='owned'){V.validate(data);data.album=await album.commit()}
+    const next=kind==='tasks'&&v.leadId?await Efair().updateTask({...v,...data}):kind==='clients'&&initial.fromFair?await Efair().create(initial.fromFair,data):await S.change(kind,{...v,...data});sheet.close();report('Enregistré.');
     if(kind==='clients'&&action==='account'){
       if(location.hash!==route(next.id))history.pushState(null,'',route(next.id));
       G.route();$('#quick-section').value='clients';return EDP.accounts.open(next)
@@ -274,7 +290,12 @@
     if(target&&location.hash!==target)location.hash=target;else G.route()
   });
   if(kind==='clients')D.bind(form);
-  if(kind==='owned')album=P.bind(form,v);
+  if(kind==='owned'){
+   V.bind(form);album=P.bind(form,v);
+   form.elements.kind.onchange=()=>{
+    if(form.elements.kind.value==='Dépôt-vente'&&!form.elements.depotOn.checked)form.elements.depotOn.click()
+   }
+  }
   const pick=$('select[name=stockId]',form);
   if(pick)pick.onchange=()=>{
    const car=d.byCar.get(pick.value);if(!car)return;
@@ -285,17 +306,30 @@
    const d=snapshot();
    if(kind==='task'){
      const x=d.tasks.find(t=>t.id===id);
-     await S.change('tasks',{...x,done:!x.done,finished:x.done?'':day()});G.route();return
+     const lead=x.leadId&&d.activity.find(a=>a.id===x.leadId);
+     await S.changeMany([['tasks',{...x,done:!x.done,finished:x.done?'':day()}],...(lead?[['activity',{...lead,callback:x.done?x.date:''}]]:[])]);G.route();return
    }
-   const v=d.owned.find(x=>x.id===id),type=kind==='ct'?'Contrôle technique':'Entretien';
-   R.dialog(type+' · '+v.model,`<div class="formgrid">${input('date','Effectué le',day(),'date','required')}${input('next','Prochaine échéance','','date')}${area('notes','Compte rendu')}</div><p class="meta">Une échéance vide supprime le rappel. L’intervention reste dans l’historique.</p>`,submit('Confirmer'),async data=>{
+   const v=d.owned.find(x=>x.id===id),type=V.label(kind);
+   if(!v||!V.active(v,kind))return;
+   if(['depot','storage','winter'].includes(kind)){
+    R.dialog('Sortie · '+v.model,`<div class="formgrid">${input('date','Sortie effective',day(),'date','required max="'+day()+'"')}${area('notes','Restitution · '+type)}</div>`,submit('Confirmer la sortie'),async data=>{
+      if(data.date<v[kind+'From']||data.date>day())throw Error('Vérifiez la date de sortie.');
+      await S.changeMany([['activity',{date:data.date,type:'Sortie · '+type,clientId:v.clientId,model:v.model,notes:words(V.detail(v,kind),data.notes)}],['owned',{...v,[kind+'On']:false,[kind]:'',[kind+'From']:''}]]);
+      sheet.close();G.route()
+    });return
+   }
+   R.dialog(type+' · '+v.model,`<div class="formgrid">${input('date','Effectué le',day(),'date','required')}${provider()}${input('next','Prochaine échéance','','date')}${area('notes','Compte rendu')}</div><p class="meta">Une échéance vide supprime le rappel. L’intervention reste dans l’historique.</p>`,submit('Confirmer'),async data=>{
+    if(data.date>day())throw Error('Date future impossible.');
     if(data.next&&data.next<=data.date)throw Error('La prochaine échéance doit être ultérieure.');
-    await S.changeMany([['activity',{date:data.date,type,clientId:v.clientId,model:v.model,notes:data.notes||'Effectué'}],['owned',{...v,[kind]:data.next}]]);sheet.close();G.route()
+    await S.changeMany([['activity',{date:data.date,provider:data.provider,type,clientId:v.clientId,model:v.model,notes:words(data.notes||'Effectué',V.detail(v,kind))}],['owned',{...v,[kind]:data.next,[kind+'On']:!!data.next}]]);sheet.close();G.route()
    })
  }
+ R.fromLead=lead=>edit('clients','','',{name:lead.name,mobile:lead.mobile,email:lead.email,origin:lead.event,fromFair:lead.id});
  R.act=async command=>{
    const [action,a,b]=command.split(':'),d=snapshot();
    if(action==='new')edit(a,'',b);
+   if(action==='quick')Efair().quick();
+   if(action==='lead')Efair().open(a);
    if(action==='sale'){
     if(G.dirty)return report('Enregistrez la fiche véhicule avant de la relier à un acheteur.','error');
     const v=d.byCar.get(a);
@@ -305,6 +339,7 @@
     if(existing)return edit('owned',existing.id);
     edit('owned','','',{stockId:a,model:carTitle(v),year:v.year||'',kind:'Achat chez nous',date:(v.soldAt||day()).slice(0,10),price:v.priceOnRequest?'':v.price,km:v.mileageKm??''});
    }
+   if(action==='edit'&&a==='activity'&&d.activity.find(x=>x.id===b)?.fair)return Efair().open(b);
    if(action==='edit')edit(a,b);
    if(action==='bank')await EDP.accounts.open(d.byId.get(a));
    if(action==='album')P.open(d.owned.find(v=>v.id===a),Number(b)||0);
